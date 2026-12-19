@@ -72,7 +72,7 @@ jobs:
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$keychain"
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$keychain"
-          security import "$KEYS/cert.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security import "$KEYS/cert.p12" -k "$keychain" -P "$CERT_PASSWORD" -t cert -f pkcs12 -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$keychain"
           security list-keychains -d user -s "$keychain"
           security find-identity -v -p codesigning "$keychain" | grep -F '"Developer ID Application: DigitalFreedom Global LLC (7TSZJCJY88)"'
