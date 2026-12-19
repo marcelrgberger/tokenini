@@ -45,39 +45,21 @@ jobs:
           [[ "$installed" == tokenini\ * && "$installed" != "tokenini $version" ]]
           echo "Upgrading $installed to $version"
 
-      - name: Verify the login item before and after the upgrade
-        timeout-minutes: 3
+      - name: Upgrade and verify the installed version, signature and saved settings
         run: |
           set -euo pipefail
+          read_settings() { defaults export "$ID" - | plutil -extract preferences raw -o - - | base64 -D; }
           prefs='{"order":["codex","claude","grok","copilot","gemini"],"enabled":[],"style":"compact","minutes":0,"amber":80,"red":95,"atLogin":true,"completed":true}'
           defaults write "$ID" preferences -data "$(printf '%s' "$prefs" | xxd -p | tr -d '\n')"
-          check_login() {
-            echo "Launching the installed app and checking registration"
-            spctl --assess --type execute --verbose "$APP"
-            open -g "$APP"
-            for _ in {1..10}; do
-              sleep 2
-              sudo -n /usr/bin/sfltool dumpbtm | tee "$RUNNER_TEMP/login-items" >/dev/null
-              if grep -B 8 -F "Bundle Identifier: $ID" "$RUNNER_TEMP/login-items" | grep -F 'Disposition: [enabled, allowed'; then
-                pkill -TERM -x Tokenini
-                return
-              fi
-            done
-            grep -i -B 6 'tokenini' "$RUNNER_TEMP/login-items" || true
-            pgrep -xl 'Tokenini|CoreServicesUIAgent' || true
-            pkill -TERM -x Tokenini || true
-            echo "::error::Login item was not enabled for $APP"
-            return 1
-          }
-          login_ok=true
-          check_login || login_ok=false
+          test "$(read_settings)" = "$prefs"
           brew upgrade --cask tokenini
           brew list --cask --versions tokenini | grep -Fx "tokenini $VERSION"
           test "$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")" = "$VERSION"
           codesign --verify --deep --strict "$APP"
+          codesign -dvvv "$APP" 2>&1 | grep -Fx 'TeamIdentifier=7TSZJCJY88'
+          spctl --assess --type execute --verbose=2 "$APP" 2>&1 | grep -F 'source=Notarized Developer ID'
           xcrun stapler validate "$APP"
-          check_login
-          test "$login_ok" = true
+          test "$(read_settings)" = "$prefs"
 
       - name: Verify zap removes app data and keeps CLI configuration
         if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.install.outcome == 'success' }}

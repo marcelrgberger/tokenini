@@ -42,3 +42,9 @@ xcrun stapler validate /Applications/Tokenini.app
 ```
 
 Check the published appcast and Sparkle update flow. Verify upgrade, binary rediscovery, and uninstall with a disposable user profile. Disable the optional status line before removing the app.
+
+## Homebrew acceptance
+
+After the tap update, dispatch [Homebrew installation check](../.github/workflows/homebrew-check.yml) on `main`. A fresh GitHub-hosted Mac installs the previous cask, upgrades it, verifies the version, signing team, Gatekeeper assessment and stapled ticket, compares saved preferences and tests removal with `--zap`. For the first release only, the runner installs the same signed DMG with a temporary local cask version of `0.0.0`. That checks Homebrew's upgrade path with one app build.
+
+On an interactive test Mac, enable Launch at Login and verify the app appears in System Settings → General → Login Items. Quit the app, upgrade, reopen it and confirm the provider paths, login states and login item. Sign out and back in to verify automatic launch from `/Applications/Tokenini.app`. Preserved preferences alone cannot confirm automatic launch.

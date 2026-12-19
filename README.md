@@ -287,7 +287,7 @@ xcodebuild -project Tokenini.xcodeproj -scheme Tokenini \
 
 ## Release pipeline
 
-The [development check](.github/workflows/dev-build-check.yml) builds and tests changes. The [release workflow](.github/workflows/build-and-release.yml) runs manually on `main`. A push alone does not publish an app. Maintainers should follow the [release checklist](docs/RELEASE.md).
+The [development check](.github/workflows/dev-build-check.yml) builds and tests changes. The [release workflow](.github/workflows/build-and-release.yml) runs manually on `main`. A push alone does not publish an app. Maintainers should follow the [release checklist](docs/RELEASE.md). The [Homebrew installation check](.github/workflows/homebrew-check.yml) verifies upgrades, saved settings and removal on a disposable Mac.
 
 ```mermaid
 flowchart TD
