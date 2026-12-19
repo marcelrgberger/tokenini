@@ -2,6 +2,7 @@ import SwiftUI
 
 struct Popover: View {
     let model: Dashboard
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openSettings) private var openSettings
     @State private var expanded = Set<ProviderID>()
     @State private var confirmHook = false
@@ -21,9 +22,13 @@ struct Popover: View {
                     }
                 }
                 Spacer()
-                if model.refreshing.isEmpty {
-                    Button("Refresh", systemImage: "arrow.clockwise") { model.refresh(.manual) }
-                } else { ProgressView().controlSize(.small) }
+                ZStack {
+                    if model.refreshing.isEmpty {
+                        Button("Refresh", systemImage: "arrow.clockwise") { model.refresh(.manual) }
+                    } else { ProgressView().controlSize(.small) }
+                }
+                .frame(width: 18, height: 18)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.refreshing.isEmpty)
                 Button("Settings", systemImage: "gearshape") {
                     DispatchQueue.main.async {
                         if let window = model.settingsWindow { window.bringToFront() }
@@ -59,9 +64,13 @@ struct Popover: View {
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button {
-                        withAnimation(.easeInOut(duration: 0.18)) { expanded = allOpen ? [] : model.preferences.enabled }
+                        withAnimation(reduceMotion ? nil : .smooth(duration: 0.22)) { expanded = allOpen ? [] : model.preferences.enabled }
                     } label: {
-                        Label(allOpen ? "Collapse all" : "Expand all", systemImage: allOpen ? "chevron.up" : "chevron.down")
+                        Label {
+                            Text(allOpen ? "Collapse all" : "Expand all")
+                        } icon: {
+                            Image(systemName: "chevron.down").rotationEffect(.degrees(allOpen ? 180 : 0))
+                        }
                     }.buttonStyle(.borderless)
                 }.font(.caption).padding(.horizontal, 16).padding(.vertical, 9)
             }
@@ -76,6 +85,8 @@ private struct UsageCard: View {
     let id: ProviderID
     let model: Dashboard
     @Binding var expanded: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var barsVisible = false
     var requestHook: () -> Void
     private var snapshot: UsageSnapshot? { model.snapshots[id] }
     private var tint: Color {
@@ -93,7 +104,7 @@ private struct UsageCard: View {
             let now = context.date
             VStack(alignment: .leading, spacing: 7) {
                 Button {
-                    withAnimation(.easeInOut(duration: 0.18)) { expanded.toggle() }
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.22)) { expanded.toggle() }
                 } label: {
                     VStack(alignment: .leading, spacing: 7) {
                         HStack(spacing: 7) {
@@ -110,7 +121,8 @@ private struct UsageCard: View {
                             } else {
                                 Text(model.refreshing.contains(id) ? "Checking…" : "Login unknown").font(.caption).foregroundStyle(.secondary)
                             }
-                            Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
+                            Image(systemName: "chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
+                                .rotationEffect(.degrees(expanded ? 180 : 0))
                         }
                         if let s = snapshot {
                             if model.failed.contains(id) || s.stale(at: now, interval: Double(model.preferences.minutes * 60)) {
@@ -137,26 +149,31 @@ private struct UsageCard: View {
                     accessHelp(s, detection: detection)
                 }
                 if expanded {
-                    Divider()
-                    if let s = snapshot { details(s, now: now) }
-                    if let detection = model.detected[id] {
-                        if let binary = detection.binary {
-                            LabeledContent("CLI") { Text(verbatim: (binary as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle) }
+                    VStack(alignment: .leading, spacing: 7) {
+                        Divider()
+                        if let s = snapshot { details(s, now: now) }
+                        if let detection = model.detected[id] {
+                            if let binary = detection.binary {
+                                LabeledContent("CLI") { Text(verbatim: (binary as NSString).abbreviatingWithTildeInPath).lineLimit(1).truncationMode(.middle) }
+                            }
+                            if !detection.apps.isEmpty { LabeledContent("Detected", value: detection.apps.joined(separator: ", ")) }
                         }
-                        if !detection.apps.isEmpty { LabeledContent("Detected", value: detection.apps.joined(separator: ", ")) }
+                        HStack {
+                            if id == .claude {
+                                if model.hookEnabled { Text("Claude status line").foregroundStyle(.secondary) }
+                                else { Button("Enable Claude limits", action: requestHook) }
+                            }
+                            Spacer()
+                            Button("Refresh", systemImage: "arrow.clockwise") { model.refresh(.manual, only: id) }
+                                .disabled(model.refreshing.contains(id))
+                        }.controlSize(.small)
                     }
-                    HStack {
-                        if id == .claude {
-                            if model.hookEnabled { Text("Claude status line").foregroundStyle(.secondary) }
-                            else { Button("Enable Claude limits", action: requestHook) }
-                        }
-                        Spacer()
-                        Button("Refresh", systemImage: "arrow.clockwise") { model.refresh(.manual, only: id) }
-                            .disabled(model.refreshing.contains(id))
-                    }.controlSize(.small)
+                    .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: -4)))
                 }
             }
             .font(.callout)
+            .onAppear { barsVisible = true }
+            .onDisappear { barsVisible = false }
             .padding(.horizontal, 12).padding(.vertical, 9)
             .background(.background.opacity(0.78), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(expanded ? tint.opacity(0.35) : Color.secondary.opacity(0.14)))
@@ -202,12 +219,19 @@ private struct UsageCard: View {
                 Text(LocalizedStringKey(quota.label)).foregroundStyle(.secondary)
                 Spacer()
                 Text(value / 100, format: .percent.precision(.fractionLength(0 ... 1))).bold()
+                    .contentTransition(reduceMotion ? .identity : .numericText(value: value))
                 Text("used")
                 Text("·").foregroundStyle(.tertiary)
                 Text((100 - value) / 100, format: .percent.precision(.fractionLength(0 ... 1)))
+                    .contentTransition(reduceMotion ? .identity : .numericText(value: 100 - value))
                 Text("left")
-            }.monospacedDigit()
-            ProgressView(value: value, total: 100).tint(color).controlSize(.small)
+            }
+            .monospacedDigit()
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: value)
+            ProgressView(value: value, total: 100)
+                .progressViewStyle(QuotaBar(color: color, visible: barsVisible || reduceMotion))
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: barsVisible)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: value)
         } else if let count = quota.used {
             HStack {
                 Text(LocalizedStringKey(quota.label))
@@ -252,6 +276,24 @@ private struct UsageCard: View {
                 LabeledContent("Quota unavailable") { Text(verbatim: "Grok → /usage").textSelection(.enabled) }
             }
         }.font(.caption).monospacedDigit()
+    }
+}
+
+private struct QuotaBar: ProgressViewStyle {
+    let color: Color
+    let visible: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        GeometryReader { geometry in
+            Capsule().fill(.quaternary)
+                .overlay(alignment: .leading) {
+                    if let fraction = configuration.fractionCompleted {
+                        Capsule().fill(color)
+                            .frame(width: visible ? geometry.size.width * fraction : 0)
+                    }
+                }
+        }
+        .frame(height: 6)
     }
 }
 
