@@ -2,6 +2,13 @@
 
 Tokenini is a native macOS 14+ menu bar app for checking subscription usage across five developer tools. It has no Dock icon. Open the menu bar item to see usage, remaining capacity and the next reset in local time.
 
+<p>
+  <img src="docs/screenshots/light.png" width="370" alt="Five usage cards with reset dates in light mode">
+  <img src="docs/screenshots/dark.png" width="370" alt="Five usage cards with reset dates in dark mode">
+</p>
+
+The screenshots show the SwiftUI popover with illustrative account data.
+
 ## Start here
 
 Build from source with Xcode 27 and XcodeGen 2.42 or later. Use an Apple Development signing identity for local runs with the Hardened Runtime and the embedded Sparkle framework. Select your own development team in Xcode if necessary.
