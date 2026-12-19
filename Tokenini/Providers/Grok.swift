@@ -8,7 +8,7 @@ enum Grok {
     static func auth(_ data: Data) -> AuthState {
         let first = String(decoding: data, as: UTF8.self).split(separator: "\n").first
         switch first {
-        case "You are logged in with grok.com.": return .signedIn
+        case "You are logged in with grok.com.", "You are logged in with cursor.com.": return .signedIn
         case "You are not authenticated.": return .authRequired
         case "You are logged in with an API key.": return .notASubscription
         default: return .unknown
@@ -20,6 +20,7 @@ enum Grok {
         if text.hasPrefix("{") {
             let value = try JSON.parse(data)
             if value["authenticated"] as? Bool == false { return .init(providerId: .grok, authState: .authRequired) }
+            if let status = value["status"] as? String, status != "ok" { throw CLIError.schemaMismatch }
             let plan = PlanInfo(value["plan"] as? String)
             var windows = [QuotaWindow]()
             if let raw = value["windows"] as? [JSON] {

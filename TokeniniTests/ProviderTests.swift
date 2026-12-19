@@ -207,10 +207,13 @@ final class ProviderTests: XCTestCase {
     }
 
     func testGrokBuildWeeklyLimitAndSignOut() async throws {
-        let value = try Grok.parse(Data(#"{"plan":"SuperGrok","usedPercent":38,"period":"weekly","resetsAt":"2027-01-03T19:00:00Z"}"#.utf8))
+        XCTAssertEqual(Grok.auth(try fixture("grok-2.0.25-models.txt")), .signedIn)
+        let value = try Grok.parse(fixture("grok-2.0.25-usage.json"))
+        XCTAssertEqual(value.planInfo?.name, "Pro")
         XCTAssertEqual(value.windows.first?.label, "7d")
-        XCTAssertEqual(value.windows.first?.remainingPercent, 62)
-        XCTAssertNotNil(value.windows.first?.resetsAt)
+        XCTAssertEqual(value.windows.first?.remainingPercent, 61.875)
+        XCTAssertEqual(value.windows.first?.resetsAt, try Date("2027-01-03T19:00:00Z", strategy: .iso8601))
+        XCTAssertThrowsError(try Grok.parse(Data(#"{"status":"error","usedPercent":0}"#.utf8)))
         do {
             _ = try await CLIRunner.run("/bin/sh", ["-c", "echo 'Error: Not signed in.' >&2; exit 1"])
             XCTFail("Accepted an unsigned session")
