@@ -1,0 +1,55 @@
+name: Tokenini
+options:
+  bundleIdPrefix: za.co.digitalfreedom
+  minimumXcodeGenVersion: "2.42.0"
+  xcodeVersion: "27"
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    DEVELOPMENT_TEAM: 7TSZJCJY88
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_APP_SANDBOX: NO
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    revision: 21d8df80440b1ca3b65fa82e40782f1e5a9e6ba2
+targets:
+  Tokenini:
+    type: application
+    platform: macOS
+    sources:
+      - Tokenini
+      - path: LICENSE
+        buildPhase: resources
+    dependencies:
+      - package: Sparkle
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: za.co.digitalfreedom.Tokenini
+        INFOPLIST_FILE: Tokenini/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    scheme:
+      testTargets: [TokeniniTests]
+  TokeniniTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tokenini/Models
+      - Tokenini/Providers
+      - Tokenini/Services
+      - path: TokeniniTests
+        excludes: [Fixtures]
+      - path: TokeniniTests/Fixtures
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: za.co.digitalfreedom.TokeniniTests
+        GENERATE_INFOPLIST_FILE: YES

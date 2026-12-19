@@ -1,0 +1,19 @@
+{
+  "copilot_plan": "individual_pro",
+  "quota_reset_date": "2027-01-01",
+  "quota_reset_date_utc": "2027-01-01T00:00:00Z",
+  "token_based_billing": true,
+  "quota_snapshots": {
+    "premium_interactions": {
+      "unlimited": false,
+      "has_quota": true,
+      "entitlement": 1000,
+      "credits_used": 250,
+      "percent_remaining": 75,
+      "remaining": 750,
+      "quota_remaining": 750,
+      "quota_reset_at": 0,
+      "token_based_billing": true
+    }
+  }
+}

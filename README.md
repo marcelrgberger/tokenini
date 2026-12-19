@@ -1,20 +1,73 @@
 # Tokenini
 
-Native macOS menu bar app that shows your AI **subscription plan usage** at a glance: plan tier, used, remaining, and the exact reset countdown for Codex (ChatGPT), Claude, Grok, GitHub Copilot and Gemini.
+Tokenini is a native macOS 14+ menu bar app for checking subscription usage across five developer tools. It has no Dock icon. Open the menu bar item to see usage, remaining capacity and the next reset in local time.
 
-## How it works
+## Start here
 
-- Reads usage from the AI CLIs you already have installed and logged in (Codex CLI, Claude Code, Grok CLI, GitHub CLI / Copilot CLI, Gemini CLI). **No API keys needed.**
-- For every subscription: plan / tier name, used % and remaining % per window (e.g. 5 hours, 7 days, monthly), and the exact reset time.
-- First-run onboarding detects installed CLIs, asks which subscriptions you use, and offers 1-click installation of missing CLIs via Homebrew (with a guided Homebrew install if needed, only on your click).
-- Native Swift / SwiftUI, macOS 14 Sonoma or later, menu bar only.
+Build from source with Xcode 27 and XcodeGen 2.42 or later. Use an Apple Development signing identity for local runs with the Hardened Runtime and the embedded Sparkle framework. Select your own development team in Xcode if necessary.
 
-## Planned Installation
-
-```bash
-brew install --cask marcelrgberger/tap/tokenini
+```sh
+brew install xcodegen
+xcodegen generate
+open Tokenini.xcodeproj
 ```
 
-## Status
+Run the Tokenini scheme. Choose **Scan Installed Tools** to check existing sign-ins, select subscriptions and finish setup. A **Sign in** button appears only when a CLI reports that authentication is required. An active Gemini account is reported separately from a verified session.
 
-Planning complete. Implementation starts in a dedicated build session.
+- The indicator rotates through enabled providers in their configured order every five seconds. **Settings → General → Menu bar** also offers highest usage and a fixed provider. A dash means no percentage was reported.
+- Click a row to inspect the data source, CLI path, account state, measurement time, exact local reset timestamp and reported counts. Expand or collapse all rows from the footer.
+- Settings include provider ordering, automatic refresh every 5–15 minutes or manual refresh, warning thresholds, Launch at Login and an option to run setup again.
+- The initial scan is read-only. Installation uses the selected Homebrew package only after a click. If Homebrew is absent, setup links to its official installer. The disabled Gemini CLI formula is excluded from installation. Existing Gemini installations can still be detected.
+
+## Data sources and limits
+
+| Provider | What Tokenini can verify |
+| --- | --- |
+| Codex | The CLI login command and app-server account and rate-limit responses. Each returned window is shown, even if a plan has only one. A recent local rollout event can serve as a fallback. |
+| Claude | Claude Code reports the plan. To see official windows, expand Claude and choose **Enable Claude limits**. The optional status line is also available in Settings. It preserves the previous command and requires system jq. Quotas appear when Claude Code next supplies them. The fallback counts tokens in the most recently updated local session, including cache tokens, and is labelled **Local Estimate**. |
+| Grok | The models command reports login state. Some builds return only a prompt to use `/usage` inside Grok. Tokenini leaves plan, percentages and resets empty in this case. |
+| GitHub Copilot | GitHub CLI uses its existing sign-in for an undocumented GitHub endpoint. Plans may report credits or premium requests. The displayed percentage comes from the remaining allowance. Actual usage can exceed the included amount. A missing reset defaults to the first of the next month at midnight UTC, labelled **Derived**. |
+| Gemini | The configured auth mode and presence of an active account. Tokenini checks help for a dedicated non-interactive usage command. If unavailable, it may show an explicitly estimated retry time from a local quota error. |
+
+A reset stops the old percentage from being displayed. Countdown updates are local. Sleeping, being offline, or Low Power Mode pauses automatic requests. If a CLI changes its output, rescan after updating it.
+
+## Credentials Policy
+
+Tokenini uses existing CLI logins and local usage records. It never requests an API key, sends a model prompt to check usage, reads CLI credential stores, copies OAuth tokens or refreshes tokens on a CLI's behalf. Authentication is handled by the installed tools. No model API is used by the app. External CLIs can contact their services to obtain status.
+
+Only non-secret preferences and quota snapshots are saved. The optional Claude command filters the payload down to numeric quota fields. Turn it off before uninstalling to remove the command from `~/.claude/settings.json`. Uninstalling the app does not edit CLI configuration. The app does not record raw CLI output or prompts.
+
+```mermaid
+flowchart LR
+  A[Menu bar and setup] --> B[Refresh coordinator]
+  B --> C[Provider actors]
+  C --> D[Verified CLI binaries]
+  C --> E[Local usage events]
+  C --> F[Quota snapshots]
+  F --> G[Local cache]
+  G --> A
+  F --> A
+```
+
+## Homebrew distribution
+
+The following commands apply once a signed release and its matching tap entry have been published.
+
+```sh
+brew install --cask marcelrgberger/tap/tokenini
+brew upgrade --cask tokenini
+brew uninstall --zap --cask tokenini
+```
+
+## Development and release
+
+```sh
+xcodegen generate
+xcodebuild -project Tokenini.xcodeproj -scheme Tokenini -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test
+```
+
+The test target uses redacted CLI excerpts and temporary test directories. See [fixture provenance](TokeniniTests/Fixtures/README.md) and the [release checklist](docs/RELEASE.md).
+
+## License
+
+[MIT](LICENSE) © 2026 DigitalFreedom Global LLC. [Sparkle 2.9.0 and bundled component notices](Tokenini/Licenses/Sparkle.txt) are also available offline under **Settings → About → Open Source Licenses**.

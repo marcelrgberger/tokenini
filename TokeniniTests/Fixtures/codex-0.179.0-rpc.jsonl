@@ -1,0 +1,2 @@
+{"id": 2, "result": {"account": {"type": "chatgpt", "planType": "plus"}}}
+{"id": 3, "result": {"rateLimits": {"limitId": "codex", "planType": "plus", "primary": {"usedPercent": 23, "windowDurationMins": 10080, "resetsAt": 1800082800}}, "rateLimitsByLimitId": {"codex": {"limitId": "codex", "planType": "plus", "primary": {"usedPercent": 23, "windowDurationMins": 10080, "resetsAt": 1800082800}}}}}

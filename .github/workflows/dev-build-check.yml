@@ -1,0 +1,32 @@
+name: Dev Build Check
+on:
+  push:
+    branches: [development, 'feature/**', 'bug/**']
+  pull_request:
+    branches: [development, test, beta, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90
+        with:
+          xcode-version: '27.0'
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build and test
+        run: |
+          xcodebuild -project Tokenini.xcodeproj -scheme Tokenini \
+            -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build test

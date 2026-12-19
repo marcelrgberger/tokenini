@@ -1,0 +1,146 @@
+name: Build and release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tokenini-release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: xcode-27
+    environment: release
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90
+        with:
+          xcode-version: '27.0'
+      - run: brew install xcodegen
+      - name: Prepare release
+        run: |
+          set -euo pipefail
+          keys=$(mktemp -d "$RUNNER_TEMP/tokenini.XXXXXX")
+          echo "KEYS=$keys" >> "$GITHUB_ENV"
+          ruby -ryaml -e '
+            s = YAML.load_file("project.yml").fetch("settings").fetch("base")
+            version = s.fetch("MARKETING_VERSION")
+            build = s.fetch("CURRENT_PROJECT_VERSION")
+            abort unless /\A\d+\.\d+\.\d+\z/.match?(version) && /\A\d+\z/.match?(build)
+            puts "VERSION=#{version}", "BUILD=#{build}", "MIN_OS=#{s.fetch("MACOSX_DEPLOYMENT_TARGET")}"
+          ' >> "$GITHUB_ENV"
+          plutil -replace BuildBranch -string "$GITHUB_REF_NAME" Tokenini/Info.plist
+          plutil -replace BuildCommit -string "$(git rev-parse --short HEAD)" Tokenini/Info.plist
+          xcodegen generate
+          xcodebuild -scheme Tokenini -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO test
+      - name: Check release version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --tags --exit-code origin "refs/tags/v$VERSION"; then
+            echo "Release tag already exists"
+            exit 1
+          elif [[ $? -ne 2 ]]; then
+            exit 1
+          fi
+          latest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [[ -n "$latest" ]]; then
+            gh release download "$latest" --pattern appcast.xml --dir "$RUNNER_TEMP"
+            previous=$(xmllint --xpath 'string(//*[local-name()="version"][1])' "$RUNNER_TEMP/appcast.xml")
+            test "$BUILD" -gt "$previous"
+          fi
+      - name: Install signing identity
+        env:
+          CERTIFICATE: ${{ secrets.MACOS_DEVELOPER_ID_CERTIFICATE_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.MACOS_GITHUB_KEYCHAIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${CERTIFICATE:?}" "${CERT_PASSWORD:?}" "${KEYCHAIN_PASSWORD:?}"
+          umask 077
+          security list-keychains -d user > "$KEYS/search-list"
+          keychain="$KEYS/build.keychain-db"
+          printf '%s' "$CERTIFICATE" | base64 -D > "$KEYS/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$keychain"
+          security import "$KEYS/cert.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$keychain"
+          security list-keychains -d user -s "$keychain"
+      - name: Archive and export
+        env:
+          PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$PUBLIC_KEY"
+          xcodebuild archive -project Tokenini.xcodeproj -scheme Tokenini -configuration Release \
+            -destination 'generic/platform=macOS' -archivePath build/Tokenini.xcarchive \
+            -derivedDataPath build/DerivedData CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Developer ID Application" SPARKLE_PUBLIC_KEY="$PUBLIC_KEY"
+          plutil -create xml1 build/export.plist
+          plutil -insert method -string developer-id build/export.plist
+          plutil -insert signingStyle -string manual build/export.plist
+          plutil -insert teamID -string 7TSZJCJY88 build/export.plist
+          plutil -insert signingCertificate -string 'Developer ID Application' build/export.plist
+          xcodebuild -exportArchive -archivePath build/Tokenini.xcarchive \
+            -exportPath build/export -exportOptionsPlist build/export.plist
+      - name: Notarize, staple and package
+        env:
+          API_KEY: ${{ secrets.MACOS_APPSTORE_API_KEY_BASE64 }}
+          API_KEY_ID: ${{ secrets.MACOS_APPSTORE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.MACOS_APPSTORE_API_ISSUER_ID }}
+          SPARKLE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: bash scripts/package.sh
+      - name: Remove temporary credentials
+        if: always() && env.KEYS != ''
+        run: |
+          rm -f "$KEYS/cert.p12" "$KEYS/AuthKey.p8"
+          if [[ -s "$KEYS/search-list" ]]; then
+            xargs security list-keychains -d user -s < "$KEYS/search-list"
+          fi
+          rm -f "$KEYS/search-list"
+          if [[ -f "$KEYS/build.keychain-db" ]]; then
+            security delete-keychain "$KEYS/build.keychain-db"
+          fi
+          rmdir "$KEYS"
+      - name: Prepare Homebrew tap
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: marcelrgberger/homebrew-tap
+          path: tap
+          ref: main
+          token: ${{ secrets.DEPLOY_GITHUB_TOKEN }}
+      - name: Validate cask
+        run: |
+          ruby scripts/update-tap.rb tap build/Tokenini.dmg
+          brew style tap/Casks/tokenini.rb
+          audit_tap="$(brew --repository)/Library/Taps/marcelrgberger/homebrew-tap"
+          test ! -e "$audit_tap"
+          mkdir -p "$audit_tap/Casks"
+          trap 'rm -f "$audit_tap/Casks/tokenini.rb" && rmdir "$audit_tap/Casks" "$audit_tap"' EXIT
+          cp tap/Casks/tokenini.rb "$audit_tap/Casks/"
+          brew trust --cask marcelrgberger/tap/tokenini
+          brew audit --cask marcelrgberger/tap/tokenini
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes \
+            build/Tokenini.dmg build/Tokenini.zip build/appcast.xml
+      - name: Bump Homebrew tap
+        working-directory: tap
+        run: |
+          git config user.name "Marcel R. G. Berger"
+          git config user.email "hello@marcelrgberger.com"
+          git add Casks/tokenini.rb README.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Update Tokenini to $VERSION"
+          git push origin HEAD:main
