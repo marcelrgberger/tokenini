@@ -11,9 +11,9 @@ Native macOS menu bar app that shows your AI **subscription plan usage** at a gl
 
 ## Planned Installation
 
-\`\`\`bash
+```bash
 brew install --cask marcelrgberger/tap/tokenini
-\`\`\`
+```
 
 ## Status
 
