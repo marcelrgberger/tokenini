@@ -40,6 +40,42 @@ final class ProviderTests: XCTestCase {
         XCTAssertThrowsError(try Grok.parse(Data(#"{"something":"new"}"#.utf8)))
     }
 
+    func testGrokSessionFallbackKeepsQuotaUnknown() throws {
+        let listing = Data("SESSION ID                            CREATED     UPDATED     SOURCE      SUMMARY\n12345678-1234-4321-8123-123456789abc  2026-12-19  2026-12-19  stopped     Private\n".utf8)
+        let id = try XCTUnwrap(Grok.sessionID(listing))
+        XCTAssertEqual(id, "12345678-1234-4321-8123-123456789abc")
+        XCTAssertNil(Grok.sessionID(Data("No sessions found".utf8)))
+        XCTAssertNil(Grok.sessionID(Data("--debug  2026-12-19".utf8)))
+        let usage = try Grok.sessionUsage(fixture("grok-1.0.116-session.json"))
+        XCTAssertEqual(usage.authState, .signedIn)
+        XCTAssertEqual(usage.windows.first?.used, 1210)
+        XCTAssertFalse(usage.stale(at: usage.fetchedAt, interval: 600))
+        XCTAssertNil(usage.windows.first?.usedPercent)
+        XCTAssertNil(usage.nextReset(after: .distantPast))
+        XCTAssertEqual(usage.observedAt.timeIntervalSince1970, 1797674400, accuracy: 1)
+        XCTAssertThrowsError(try Grok.sessionUsage(Data(#"{"session":{"totalTokens":-1},"updatedAt":"2026-12-19T10:00:00Z"}"#.utf8)))
+    }
+
+    func testGrokSessionLookupCannotOverrideVerifiedLogin() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let cli = folder.appending(path: "grok")
+        let stub = """
+        #!/bin/sh
+        case "$1" in
+          models) echo 'You are logged in with grok.com.' ;;
+          usage) echo "can't show your plan's usage" >&2; exit 1 ;;
+          sessions) echo 'unauthorized' >&2; exit 1 ;;
+        esac
+        """
+        try stub.write(to: cli, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: cli.path)
+        let result = try await Grok.fetch(cli.path)
+        XCTAssertEqual(result.authState, .signedIn)
+        XCTAssertTrue(result.windows.isEmpty)
+    }
+
     func testLoginIsIndependentOfQuota() throws {
         XCTAssertEqual(Grok.auth(try fixture("grok-1.0.116-models.txt")), .signedIn)
         XCTAssertEqual(Grok.auth(try fixture("grok-1.0.116-signed-out.txt")), .authRequired)

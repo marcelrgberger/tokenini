@@ -7,7 +7,7 @@ Tokenini is a native macOS 14+ menu bar app for checking subscription usage acro
   <img src="docs/screenshots/dark.png" width="370" alt="Five usage cards with reset dates in dark mode">
 </p>
 
-The screenshots show the SwiftUI popover with illustrative account data.
+The screenshots show the SwiftUI popover with illustrative account data. [Sponsor Tokenini on GitHub](https://github.com/sponsors/marcelrgberger).
 
 ## Start here
 
@@ -21,8 +21,8 @@ open Tokenini.xcodeproj
 
 Run the Tokenini scheme. Choose **Scan Installed Tools** to check existing sign-ins, select subscriptions and finish setup. A **Sign in** button appears only when a CLI reports that authentication is required. An active Gemini account is reported separately from a verified session.
 
-- The indicator rotates through enabled providers in their configured order every five seconds. **Settings → General → Menu bar** also offers highest usage and a fixed provider. A dash means no percentage was reported.
-- Click a row to inspect the data source, CLI path, account state, measurement time, exact local reset timestamp and reported counts. Expand or collapse all rows from the footer.
+- The indicator rotates through enabled providers in their configured order every five seconds. **Settings → General → Menu bar** also offers highest usage and a fixed provider. Choose **Icon + %** for a compact reading or **Icon + name + %** for the provider name as well. Both styles also work with highest usage and a pinned provider. A dash means no percentage was reported.
+- Every row shows the provider logo and login status. Click a row to inspect the data source, CLI path, measurement time, exact local reset timestamp and reported counts. Expand or collapse all rows from the footer.
 - Settings include provider ordering, automatic refresh every 5–15 minutes or manual refresh, warning thresholds, Launch at Login and an option to run setup again.
 - The initial scan is read-only. Installation uses the selected Homebrew package only after a click. If Homebrew is absent, setup links to its official installer. The disabled Gemini CLI formula is excluded from installation. Existing Gemini installations can still be detected.
 
@@ -32,7 +32,7 @@ Run the Tokenini scheme. Choose **Scan Installed Tools** to check existing sign-
 | --- | --- |
 | Codex | The CLI login command and app-server account and rate-limit responses. Each returned window is shown, even if a plan has only one. A recent local rollout event can serve as a fallback. |
 | Claude | Claude Code reports the plan. To see official windows, expand Claude and choose **Enable Claude limits**. The optional status line is also available in Settings. It preserves the previous command and requires system jq. Quotas appear when Claude Code next supplies them. The fallback counts tokens in the most recently updated local session, including cache tokens, and is labelled **Local Estimate**. |
-| Grok | The models command reports login state. Some builds return only a prompt to use `/usage` inside Grok. Tokenini leaves plan, percentages and resets empty in this case. |
+| Grok | The models command reports login state. When `grok usage --json` directs you to `/usage`, Tokenini checks the most recent local session using `grok sessions list --all --limit 1` and `grok usage <session-id>`. It keeps the token total and observation time. No session identifier or title is saved. The session total does not reveal the plan, percentage or reset. Open `/usage` inside Grok for the allowance. |
 | GitHub Copilot | GitHub CLI uses its existing sign-in for an undocumented GitHub endpoint. Plans may report credits or premium requests. The displayed percentage comes from the remaining allowance. Actual usage can exceed the included amount. A missing reset defaults to the first of the next month at midnight UTC, labelled **Derived**. |
 | Gemini | The configured auth mode and presence of an active account. Tokenini checks help for a dedicated non-interactive usage command. If unavailable, it may show an explicitly estimated retry time from a local quota error. |
 
@@ -42,7 +42,7 @@ A reset stops the old percentage from being displayed. Countdown updates are loc
 
 Tokenini uses existing CLI logins and local usage records. It never requests an API key, sends a model prompt to check usage, reads CLI credential stores, copies OAuth tokens or refreshes tokens on a CLI's behalf. Authentication is handled by the installed tools. No model API is used by the app. External CLIs can contact their services to obtain status.
 
-Only non-secret preferences and quota snapshots are saved. The optional Claude command filters the payload down to numeric quota fields. Turn it off before uninstalling to remove the command from `~/.claude/settings.json`. Uninstalling the app does not edit CLI configuration. The app does not record raw CLI output or prompts.
+Only non-secret preferences and usage snapshots are saved. The optional Claude command filters the payload down to numeric quota fields. Turn it off before uninstalling to remove the command from `~/.claude/settings.json`. Uninstalling the app does not edit CLI configuration. The app does not record raw CLI output or prompts.
 
 ```mermaid
 flowchart LR
@@ -75,6 +75,14 @@ xcodebuild -project Tokenini.xcodeproj -scheme Tokenini -destination 'platform=m
 
 The test target uses redacted CLI excerpts and temporary test directories. See [fixture provenance](TokeniniTests/Fixtures/README.md) and the [release checklist](docs/RELEASE.md).
 
+## Publisher and contacts
+
+Open **Settings → About → Imprint** for the full offline notice in all 15 app languages. **Privacy & terms** covers data use, licence terms, support and security contacts. The same links are available before the first scan. See [the application profile and document versions](docs/LEGAL.md).
+
+[GitHub Sponsors](https://github.com/sponsors/marcelrgberger) is optional. Every feature is free.
+
 ## License
 
-[MIT](LICENSE) © 2026 DigitalFreedom Global LLC. [Sparkle 2.9.0 and bundled component notices](Tokenini/Licenses/Sparkle.txt) are also available offline under **Settings → About → Open Source Licenses**.
+[MIT](LICENSE) © 2026 DigitalFreedom Global LLC. [Sparkle 2.9.0 and bundled component notices](Tokenini/Licenses/Sparkle.txt) and the [GitHub Octicons licence](Tokenini/Licenses/Octicons.txt) are available offline under **Settings → About → Open Source Licenses**.
+
+Provider marks identify compatible tools. They belong to their respective owners and are separate from the code licence. Codex and Claude use their macOS icons. The other sources are [Grok](https://grok.com/images/favicon.svg), [GitHub Copilot from Octicons](https://github.com/primer/octicons/blob/main/icons/copilot-24.svg) and [Gemini](https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png). Tokenini is independent of these providers.

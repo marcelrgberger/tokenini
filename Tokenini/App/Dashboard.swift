@@ -15,6 +15,7 @@ final class Dashboard {
     private var resets = [ProviderID: Task<Void, Never>]()
     private var installTask: Task<Void, Never>?
     private var setupWindow: NSWindow?
+    @ObservationIgnored weak var settingsWindow: NSWindow?
     private var expiry: Task<Void, Never>?
     private var rotation: Task<Void, Never>?
     private var step = 0

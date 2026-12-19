@@ -441,6 +441,94 @@
         }
       }
     },
+    "CLIs can contact their providers. Updates, source code and sponsorship use GitHub. Support opens the publisher’s portal. Tokenini sends no prompts and has no analytics or account of its own.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLI-værktøjer kan kontakte deres udbydere. Opdateringer, kildekode og sponsorater bruger GitHub. Support åbner udgiverens portal. Tokenini sender ingen prompts og har hverken analyseværktøjer eller egne brugerkonti."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die CLI-Programme können ihre Anbieter kontaktieren. Updates, Quellcode und Sponsoring laufen über GitHub. Der Support öffnet das Portal des Herausgebers. Tokenini sendet keine Prompts, nutzt keine Analysedienste und führt keine eigenen Benutzerkonten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las CLI pueden contactar con sus proveedores. Las actualizaciones, el código fuente y los patrocinios usan GitHub. El soporte abre el portal del editor. Tokenini no envía instrucciones a modelos ni tiene servicios de análisis o cuentas propias."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLI-työkalut voivat ottaa yhteyttä palveluntarjoajiinsa. Päivitykset, lähdekoodi ja sponsorointi käyttävät GitHubia. Tuki avaa julkaisijan portaalin. Tokenini ei lähetä kehotteita eikä käytä analytiikkaa tai omia käyttäjätilejä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les CLI peuvent contacter leurs fournisseurs. Les mises à jour, les sources et le parrainage passent par GitHub. L’assistance ouvre le portail de l’éditeur. Tokenini n’envoie aucune requête aux modèles et ne propose ni suivi analytique ni compte propre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le CLI possono contattare i rispettivi fornitori. Aggiornamenti, codice sorgente e sponsorizzazioni usano GitHub. L’assistenza apre il portale dell’editore. Tokenini non invia prompt e non ha strumenti di analisi né account propri."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLI は各提供元と通信することがあります。更新、ソースコード、スポンサー支援には GitHub を使用します。サポートは発行元のポータルを開きます。Tokenini はプロンプトを送信せず、独自の分析機能やアカウントもありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLI는 각 제공업체에 연결할 수 있습니다. 업데이트, 소스 코드, 후원에는 GitHub를 사용합니다. 지원을 선택하면 게시자의 포털이 열립니다. Tokenini는 프롬프트를 보내지 않으며 자체 분석 도구나 계정이 없습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLI-verktøy kan kontakte leverandørene sine. Oppdateringer, kildekode og sponsing bruker GitHub. Brukerstøtte åpner utgiverens portal. Tokenini sender ingen ledetekster og har verken analyseverktøy eller egne kontoer."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLI’s kunnen contact opnemen met hun aanbieders. Updates, broncode en sponsoring lopen via GitHub. Ondersteuning opent het portaal van de uitgever. Tokenini verzendt geen prompts en heeft geen eigen analysefuncties of accounts."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Narzędzia CLI mogą łączyć się z dostawcami. Aktualizacje, kod źródłowy i sponsoring korzystają z GitHub. Pomoc otwiera portal wydawcy. Tokenini nie wysyła poleceń do modeli ani nie prowadzi własnej analityki i kont."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As CLI podem contactar os fornecedores. Atualizações, código-fonte e patrocínios usam o GitHub. O suporte abre o portal do editor. O Tokenini não envia instruções a modelos nem dispõe de análise ou contas próprias."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLI-verktygen kan kontakta sina leverantörer. Uppdateringar, källkod och sponsring använder GitHub. Support öppnar utgivarens portal. Tokenini skickar inga instruktioner till modeller och har varken analysverktyg eller egna konton."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLI araçları sağlayıcılarıyla bağlantı kurabilir. Güncellemeler, kaynak kodu ve sponsorluk GitHub’ı kullanır. Destek, yayıncının portalını açar. Tokenini istem göndermez, kendi analiz aracı veya kullanıcı hesabı yoktur."
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "da": {
@@ -1233,6 +1321,94 @@
         }
       }
     },
+    "Contact us for access, correction, deletion, restriction, portability, objections or withdrawal of consent. You can also complain to a supervisory authority. A person handles requests through any channel.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontakt os for indsigt, rettelse, sletning, begrænsning, dataportabilitet, indsigelse eller tilbagetrækning af samtykke. Du kan klage til en tilsynsmyndighed. Et menneske behandler din henvendelse uanset kanal."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst Auskunft, Berichtigung, Löschung, Einschränkung oder Datenübertragbarkeit verlangen, widersprechen oder eine Einwilligung widerrufen. Du kannst dich bei einer Aufsichtsbehörde beschweren. Ein Mensch bearbeitet deine Anfrage unabhängig vom Kontaktweg."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contáctanos para solicitar acceso, rectificación, supresión, limitación o portabilidad, o para oponerte o retirar el consentimiento. Puedes reclamar ante una autoridad de control. Una persona atiende las solicitudes por cualquier canal."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voit pyytää pääsyä tietoihin, oikaisua, poistoa, rajoittamista tai siirtoa, vastustaa käsittelyä tai perua suostumuksen. Voit valittaa valvontaviranomaiselle. Ihminen käsittelee pyynnöt kaikilla kanavilla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactez-nous pour accéder à vos données, les rectifier, les effacer, limiter leur traitement, demander leur portabilité, vous opposer ou retirer votre consentement. Vous pouvez saisir une autorité de contrôle. Une personne traite les demandes quel que soit le canal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contattaci per accesso, rettifica, cancellazione, limitazione, portabilità, opposizione o revoca del consenso. Puoi presentare un reclamo a un’autorità di controllo. Una persona gestisce ogni richiesta indipendentemente dal canale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データの開示、訂正、削除、処理の制限、移行、異議申立て、同意の撤回についてお問い合わせください。監督機関に苦情を申し立てることもできます。どの窓口でも担当者が対応します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열람, 정정, 삭제, 처리 제한, 이동, 이의 제기 또는 동의 철회는 당사에 문의하세요. 감독 기관에 민원을 제기할 수도 있습니다. 어느 경로로 문의하든 담당자가 처리합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontakt oss for innsyn, retting, sletting, begrensning, dataportabilitet, innsigelse eller tilbaketrekking av samtykke. Du kan klage til en tilsynsmyndighet. Et menneske behandler henvendelser uansett kanal."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neem contact op voor inzage, correctie, verwijdering, beperking, gegevensoverdracht, bezwaar of intrekking van toestemming. U kunt een klacht indienen bij een toezichthouder. Een persoon behandelt uw verzoek ongeacht het kanaal."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skontaktuj się z nami w sprawie dostępu, sprostowania, usunięcia, ograniczenia, przeniesienia danych, sprzeciwu lub wycofania zgody. Możesz złożyć skargę do organu nadzorczego. Zgłoszenie z każdego kanału rozpatruje człowiek."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacte-nos para acesso, retificação, apagamento, limitação, portabilidade, oposição ou retirada do consentimento. Pode reclamar junto de uma autoridade de controlo. Uma pessoa trata os pedidos de qualquer canal."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontakta oss för tillgång, rättelse, radering, begränsning, dataportabilitet, invändningar eller återkallelse av samtycke. Du kan klaga hos en tillsynsmyndighet. En människa hanterar ärenden oavsett kanal."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erişim, düzeltme, silme, kısıtlama, taşınabilirlik, itiraz veya rızanızı geri çekmek için bize ulaşın. Bir denetim makamına şikâyette bulunabilirsiniz. Her kanaldan gelen talebi bir kişi ele alır."
+          }
+        }
+      }
+    },
     "Could not change the status line. Check Claude settings and jq.": {
       "localizations": {
         "da": {
@@ -1845,6 +2021,94 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bitti"
+          }
+        }
+      }
+    },
+    "Each released version receives necessary security and conformity updates for at least five years from release.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hver udgivet version modtager nødvendige sikkerheds- og overensstemmelsesopdateringer i mindst fem år fra udgivelsen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede veröffentlichte Version erhält ab ihrer Veröffentlichung mindestens fünf Jahre lang die erforderlichen Sicherheits- und Konformitätsupdates."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada versión publicada recibe las actualizaciones de seguridad y conformidad necesarias durante al menos cinco años desde su publicación."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jokainen julkaistu versio saa tarvittavat tietoturva- ja vaatimustenmukaisuuspäivitykset vähintään viiden vuoden ajan julkaisusta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque version publiée reçoit les mises à jour de sécurité et de conformité nécessaires pendant au moins cinq ans après sa sortie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni versione pubblicata riceve gli aggiornamenti di sicurezza e conformità necessari per almeno cinque anni dalla pubblicazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各公開バージョンには、公開日から少なくとも 5 年間、セキュリティと適合性の維持に必要な更新が提供されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각 버전은 출시일부터 최소 5년 동안 필요한 보안 및 적합성 업데이트를 받습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hver utgitte versjon mottar nødvendige sikkerhets- og samsvarsoppdateringer i minst fem år fra utgivelsen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elke uitgebrachte versie ontvangt minstens vijf jaar na uitgave de nodige beveiligings- en conformiteitsupdates."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każda wydana wersja otrzymuje niezbędne aktualizacje bezpieczeństwa i zgodności przez co najmniej pięć lat od wydania."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada versão publicada recebe as atualizações de segurança e conformidade necessárias durante pelo menos cinco anos após a publicação."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varje släppt version får nödvändiga säkerhets- och överensstämmelseuppdateringar i minst fem år från utgivningen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yayımlanan her sürüm, çıkışından itibaren en az beş yıl boyunca gerekli güvenlik ve uygunluk güncellemelerini alır."
           }
         }
       }
@@ -2637,6 +2901,182 @@
           "stringUnit": {
             "state": "translated",
             "value": "Simge + %"
+          }
+        }
+      }
+    },
+    "Icon + name + %": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol + navn + %"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol + Name + %"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono + nombre + %"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuvake + nimi + %"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icône + nom + %"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icona + nome + %"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイコン + 名前 + %"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘 + 이름 + %"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol + navn + %"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbool + naam + %"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikona + nazwa + %"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícone + nome + %"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol + namn + %"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simge + ad + %"
+          }
+        }
+      }
+    },
+    "Imprint": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juridisk information"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impressum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso legal"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oikeudelliset tiedot"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentions légales"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note legali"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "法的表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "법적 고지"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juridisk informasjon"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juridische informatie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informacje prawne"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informação legal"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juridisk information"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yasal bildirim"
           }
         }
       }
@@ -4929,6 +5369,94 @@
         }
       }
     },
+    "Privacy & terms": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privatliv og vilkår"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz & Bedingungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad y condiciones"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tietosuoja ja ehdot"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité et conditions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy e condizioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーと利用条件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인정보 및 이용 약관"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personvern og vilkår"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy en voorwaarden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prywatność i warunki"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade e termos"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Integritet och villkor"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik ve koşullar"
+          }
+        }
+      }
+    },
     "Providers": {
       "localizations": {
         "da": {
@@ -6597,6 +7125,182 @@
           "stringUnit": {
             "state": "translated",
             "value": "Destek ve özellik istekleri"
+          }
+        }
+      }
+    },
+    "Tokenini checks existing CLI logins and reads local usage records. It saves preferences and the latest usage on this Mac. The optional Claude status line saves limits and reset times. Turn it off under Providers to remove it.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini kontrollerer eksisterende CLI-login og læser lokale forbrugsdata. Indstillinger og seneste forbrug gemmes på denne Mac. Den valgfrie statuslinje i Claude gemmer grænser og nulstillingstider. Slå den fra under Udbydere for at fjerne den."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini prüft bestehende CLI-Anmeldungen und liest lokale Verbrauchsdaten. Einstellungen und der letzte Verbrauch bleiben auf diesem Mac. Die optionale Claude-Statuszeile speichert Limits und Rücksetzzeiten. Du kannst sie unter „Anbieter“ entfernen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini comprueba las sesiones de las CLI y lee los registros locales de uso. Guarda las preferencias y el último consumo en este Mac. La línea de estado opcional de Claude guarda límites y horas de restablecimiento. Desactívala en Proveedores para quitarla."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini tarkistaa CLI-kirjautumiset ja lukee paikallisia käyttötietoja. Asetukset ja viimeisin käyttö tallennetaan tälle Macille. Valinnainen Clauden tilarivi tallentaa rajat ja nollausajat. Poista se käytöstä palveluntarjoajien asetuksissa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini vérifie les connexions CLI existantes et lit les données d’utilisation locales. Les préférences et la dernière consommation restent sur ce Mac. La ligne d’état facultative de Claude enregistre les limites et les heures de réinitialisation. Désactivez-la dans Fournisseurs pour la retirer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini verifica gli accessi CLI esistenti e legge i dati locali di utilizzo. Salva le preferenze e l’ultimo consumo su questo Mac. La barra di stato facoltativa di Claude salva limiti e orari di ripristino. Disattivala in Fornitori per rimuoverla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini は既存の CLI のログイン状態とローカルの使用記録を確認し、設定と最新の使用量をこの Mac に保存します。任意で有効にできる Claude のステータス行は上限とリセット時刻を保存します。「プロバイダ」で無効にすると削除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini는 기존 CLI 로그인 상태와 로컬 사용 기록을 확인하고 설정 및 최근 사용량을 이 Mac에 저장합니다. 선택 사항인 Claude 상태 줄은 한도와 초기화 시간을 저장합니다. 제공업체 설정에서 끄면 삭제됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini sjekker eksisterende CLI-innlogginger og leser lokale bruksdata. Innstillinger og siste forbruk lagres på denne Macen. Den valgfrie statuslinjen i Claude lagrer grenser og nullstillingstider. Slå den av under Leverandører for å fjerne den."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini controleert bestaande CLI-aanmeldingen en leest lokale gebruiksgegevens. Voorkeuren en het laatste gebruik worden op deze Mac opgeslagen. De optionele statusregel van Claude bewaart limieten en resettijden. Schakel deze uit bij Aanbieders om hem te verwijderen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini sprawdza istniejące logowania CLI i odczytuje lokalne dane o użyciu. Preferencje i ostatnie zużycie zapisuje na tym Macu. Opcjonalny pasek stanu Claude zapisuje limity i terminy odnowienia. Wyłącz go w sekcji Dostawcy, aby go usunąć."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tokenini verifica as sessões CLI existentes e lê registos de utilização locais. Guarda preferências e o último consumo neste Mac. A linha de estado opcional do Claude guarda limites e horários de reposição. Desative-a em Fornecedores para a remover."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini kontrollerar befintliga CLI-inloggningar och läser lokala användningsdata. Inställningar och senaste användning sparas på denna Mac. Den valfria statusraden i Claude sparar gränser och återställningstider. Stäng av den under Leverantörer för att ta bort den."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini mevcut CLI oturumlarını denetler ve yerel kullanım kayıtlarını okur. Tercihleri ve son kullanımı bu Mac’te saklar. İsteğe bağlı Claude durum satırı sınırları ve sıfırlama saatlerini kaydeder. Kaldırmak için Sağlayıcılar bölümünden kapatın."
+          }
+        }
+      }
+    },
+    "Tokenini is free. The MIT license governs its code. Third-party licenses and mandatory consumer rights remain in force. Provider names and logos belong to their owners and imply no endorsement. Sponsorship is optional.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini er gratis. MIT-licensen gælder for koden. Tredjepartslicenser og ufravigelige forbrugerrettigheder gælder fortsat. Navne og logoer tilhører deres ejere og indebærer ingen anbefaling. Sponsorater er frivillige."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini ist kostenlos. Für den Code gilt die MIT-Lizenz. Lizenzen Dritter und zwingende Verbraucherrechte bleiben unberührt. Die Namen und Logos der Anbieter gehören ihren jeweiligen Inhabern und bedeuten keine Empfehlung. Sponsoring ist freiwillig."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini es gratuito. La licencia MIT rige el código. Se mantienen las licencias de terceros y los derechos irrenunciables del consumidor. Los nombres y logotipos pertenecen a sus titulares y no implican respaldo. El patrocinio es opcional."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini on maksuton. Koodiin sovelletaan MIT-lisenssiä. Kolmansien osapuolten lisenssit ja pakottavat kuluttajaoikeudet säilyvät. Nimet ja logot kuuluvat omistajilleen eivätkä tarkoita suositusta. Sponsorointi on vapaaehtoista."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini est gratuit. La licence MIT régit le code. Les licences tierces et les droits impératifs des consommateurs restent applicables. Les noms et logos appartiennent à leurs titulaires et n’impliquent aucune approbation. Le parrainage est facultatif."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini è gratuito. Il codice è soggetto alla licenza MIT. Restano valide le licenze di terzi e i diritti inderogabili dei consumatori. Nomi e loghi appartengono ai rispettivi titolari e non indicano approvazione. La sponsorizzazione è facoltativa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini は無料です。コードには MIT ライセンスが適用されます。第三者のライセンスと法令上の消費者の権利は維持されます。名称とロゴは各権利者に帰属し、推奨を意味しません。スポンサー支援は任意です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini는 무료이며 코드는 MIT 라이선스를 따릅니다. 제3자 라이선스와 법정 소비자 권리는 유지됩니다. 이름과 로고는 각 소유자의 자산이며 추천을 의미하지 않습니다. 후원은 선택 사항입니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini er gratis. MIT-lisensen gjelder for koden. Tredjepartslisenser og ufravikelige forbrukerrettigheter gjelder fortsatt. Navn og logoer tilhører eierne og innebærer ingen anbefaling. Sponsing er frivillig."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini is gratis. De MIT-licentie geldt voor de code. Licenties van derden en dwingende consumentenrechten blijven gelden. Namen en logo’s behoren toe aan hun eigenaren en betekenen geen aanbeveling. Sponsoring is vrijwillig."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini jest bezpłatny. Kod jest objęty licencją MIT. Licencje innych podmiotów i niezbywalne prawa konsumenta pozostają w mocy. Nazwy i logo należą do ich właścicieli i nie oznaczają poparcia. Sponsoring jest dobrowolny."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tokenini é gratuito. A licença MIT rege o código. As licenças de terceiros e os direitos imperativos dos consumidores mantêm-se. Os nomes e logótipos pertencem aos respetivos titulares e não implicam aprovação. O patrocínio é opcional."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini är gratis. MIT-licensen gäller koden. Tredjepartslicenser och tvingande konsumenträttigheter gäller fortfarande. Namn och logotyper tillhör sina ägare och innebär ingen rekommendation. Sponsring är frivillig."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokenini ücretsizdir. Kod MIT lisansına tabidir. Üçüncü taraf lisansları ve zorunlu tüketici hakları geçerliliğini korur. Adlar ve logolar sahiplerine aittir ve onay anlamına gelmez. Sponsorluk isteğe bağlıdır."
           }
         }
       }

@@ -40,10 +40,13 @@ final class SetupTests: XCTestCase {
                 .init(id: "live", label: "live", usedPercent: 23)]),
             .claude: .init(providerId: .claude, authState: .signedIn, windows: [.init(id: "b", label: "b", usedPercent: 88)]),
             .grok: .init(providerId: .grok, authState: .signedIn, windows: [.init(id: "c", label: "c", usedPercent: 90)])]
-        XCTAssertEqual(settings.percent(snapshots, at: now), 88)
+        settings.indicatorChoice = "highest"
+        let highest = settings.indicator(snapshots, at: now, step: 0)
+        XCTAssertEqual(highest.provider, .claude)
+        XCTAssertEqual(highest.percent, 88)
         settings.pinned = .codex
-        XCTAssertEqual(settings.percent(snapshots, at: now), 23)
+        XCTAssertEqual(settings.indicator(snapshots, at: now, step: 0).percent, 23)
         settings.enabled.remove(.codex)
-        XCTAssertNil(settings.percent(snapshots, at: now))
+        XCTAssertNil(settings.indicator(snapshots, at: now, step: 0).percent)
     }
 }

@@ -10,9 +10,10 @@ struct LicenseView: View {
             Picker("License", selection: $selection) {
                 Text(verbatim: "Tokenini · MIT").tag(0)
                 Text(verbatim: "Sparkle 2.9.0").tag(1)
+                Text(verbatim: "Octicons · MIT").tag(2)
             }.pickerStyle(.segmented).labelsHidden()
             ScrollView {
-                if let url = Bundle.main.url(forResource: selection == 0 ? "LICENSE" : "Sparkle", withExtension: selection == 0 ? nil : "txt"),
+                if let url = Bundle.main.url(forResource: ["LICENSE", "Sparkle", "Octicons"][selection], withExtension: selection == 0 ? nil : "txt"),
                    let text = try? String(contentsOf: url, encoding: .utf8) {
                     Text(verbatim: text).font(.body).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                 } else { Link("GitHub", destination: repository) }
@@ -25,6 +26,8 @@ struct LicenseView: View {
         }.padding(24).frame(width: 610, height: 510)
     }
     private var repository: URL {
-        URL(string: selection == 0 ? "https://github.com/marcelrgberger/tokenini" : "https://github.com/sparkle-project/Sparkle/tree/2.9.0")!
+        URL(string: ["https://github.com/marcelrgberger/tokenini",
+                     "https://github.com/sparkle-project/Sparkle/tree/2.9.0",
+                     "https://github.com/primer/octicons"][selection])!
     }
 }

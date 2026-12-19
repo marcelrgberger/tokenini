@@ -51,11 +51,41 @@ enum Grok {
                      windows: [QuotaWindow(id: "plan", label: "Plan", usedPercent: used, resetsAt: reset)])
     }
 
+    static func sessionID(_ listing: Data) -> String? {
+        for line in String(decoding: listing, as: UTF8.self).split(separator: "\n") {
+            guard let field = line.split(separator: " ", maxSplits: 1).first,
+                  let id = UUID(uuidString: String(field)) else { continue }
+            return id.uuidString.lowercased()
+        }
+        return nil
+    }
+
+    static func sessionUsage(_ data: Data) throws -> UsageSnapshot {
+        let response = try JSON.parse(data)
+        guard let total = response.object("session")?.number("totalTokens"), total > 0,
+              let updated = response.date("updatedAt") else { throw CLIError.schemaMismatch }
+        return .init(providerId: .grok, authState: .signedIn,
+                     windows: [.init(id: "session", label: "Session tokens", used: total)], observedAt: updated)
+    }
+
+    private static func latestSession(_ binary: String, login: AuthState) async throws -> UsageSnapshot {
+        let empty = UsageSnapshot(providerId: .grok, authState: login)
+        guard login == .signedIn else { return empty }
+        do {
+            let listing = try await CLIRunner.run(binary, ["sessions", "list", "--all", "--limit", "1"])
+            guard let id = sessionID(listing) else { return empty }
+            return try sessionUsage(await CLIRunner.run(binary, ["usage", id]))
+        } catch {
+            try Task.checkCancellation()
+            return empty
+        }
+    }
+
     static func fetch(_ binary: String) async throws -> UsageSnapshot {
         let mode = try auth(await CLIRunner.run(binary, ["models"]))
         if mode.needsLogin || mode == .notASubscription { return .init(providerId: .grok, authState: mode) }
         do { return try parse(await CLIRunner.run(binary, ["usage", "--json"])) }
-        catch CLIError.nonZeroExit(_, "unavailable") { return .init(providerId: .grok, authState: mode) }
+        catch CLIError.nonZeroExit(_, "unavailable") { return try await latestSession(binary, login: mode) }
         catch CLIError.nonZeroExit { return try parse(await CLIRunner.run(binary, ["usage"])) }
         catch CLIError.schemaMismatch {
             var fallback = try parse(await CLIRunner.run(binary, ["usage"]))

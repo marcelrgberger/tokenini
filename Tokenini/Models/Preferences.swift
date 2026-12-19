@@ -1,7 +1,7 @@
 import Foundation
 
 struct Preferences: Codable {
-    enum Style: String, Codable, CaseIterable { case icon, percent, bar }
+    enum Style: String, Codable, CaseIterable { case icon, compact, percent, bar }
     var order = ProviderID.allCases
     var enabled = Set<ProviderID>()
     var pinned: ProviderID?
@@ -30,16 +30,15 @@ struct Preferences: Codable {
 
     func indicator(_ snapshots: [ProviderID: UsageSnapshot], at now: Date, step: Int) -> IndicatorValue {
         let active = order.filter(enabled.contains)
-        let provider = cycles && !active.isEmpty ? active[step % active.count] : pinned
-        guard let provider else { return IndicatorValue(provider: nil, percent: percent(snapshots, at: now)) }
-        let windows = enabled.contains(provider) ? snapshots[provider]?.windows ?? [] : []
-        return IndicatorValue(provider: provider, percent: windows.compactMap { $0.percent(at: now) }.max(),
-                              unlimited: windows.contains { $0.isUnlimited && !$0.expired(at: now) })
-    }
-
-    func percent(_ snapshots: [ProviderID: UsageSnapshot], at now: Date) -> Double? {
-        enabled.filter { pinned == nil || pinned == $0 }.compactMap { snapshots[$0] }
-            .flatMap(\.windows).compactMap { $0.percent(at: now) }.max()
+        func value(for provider: ProviderID) -> IndicatorValue {
+            let windows = enabled.contains(provider) ? snapshots[provider]?.windows ?? [] : []
+            return IndicatorValue(provider: provider, percent: windows.compactMap { $0.percent(at: now) }.max(),
+                                  unlimited: windows.contains { $0.isUnlimited && !$0.expired(at: now) })
+        }
+        if let pinned { return value(for: pinned) }
+        if cycles, !active.isEmpty { return value(for: active[step % active.count]) }
+        return active.map(value).filter { $0.percent != nil }.max { ($0.percent ?? 0) < ($1.percent ?? 0) }
+            ?? IndicatorValue(provider: nil, percent: nil)
     }
 }
 

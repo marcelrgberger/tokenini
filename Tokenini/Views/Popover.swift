@@ -25,8 +25,10 @@ struct Popover: View {
                     Button("Refresh", systemImage: "arrow.clockwise") { model.refresh(.manual) }
                 } else { ProgressView().controlSize(.small) }
                 Button("Settings", systemImage: "gearshape") {
-                    NSApp.activate(ignoringOtherApps: true)
-                    openSettings()
+                    DispatchQueue.main.async {
+                        if let window = model.settingsWindow { window.bringToFront() }
+                        else { openSettings() }
+                    }
                 }.keyboardShortcut(",")
                 Button("Quit", systemImage: "power") { NSApp.terminate(nil) }.keyboardShortcut("q")
             }.labelStyle(.iconOnly).buttonStyle(.borderless).padding(.horizontal, 16).padding(.vertical, 11)
@@ -95,19 +97,25 @@ private struct UsageCard: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 7) {
                         HStack(spacing: 7) {
-                            Image(systemName: id.symbol).foregroundStyle(tint)
-                                .frame(width: 24, height: 24).background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 7))
+                            ProviderIcon(id: id)
                             Text(id.name).font(.headline)
                             if let plan = snapshot?.planInfo { Text(plan.displayName).badgeStyle() }
                             Spacer(minLength: 2)
-                            if let s = snapshot, model.failed.contains(id) || s.stale(at: now, interval: Double(model.preferences.minutes * 60)) {
-                                Text("Stale").foregroundStyle(.orange).font(.caption)
+                            if let login = snapshot?.authState ?? model.logins[id] {
+                                HStack(spacing: 4) {
+                                    Circle().fill(login == .signedIn ? Color.green : login.needsLogin ? .orange : .secondary)
+                                        .frame(width: 6, height: 6)
+                                    Text(login.title).foregroundStyle(.secondary)
+                                }.font(.caption).fixedSize(horizontal: false, vertical: true)
+                            } else {
+                                Text(model.refreshing.contains(id) ? "Checking…" : "Login unknown").font(.caption).foregroundStyle(.secondary)
                             }
-                            if let s = snapshot, s.source == .estimate { Text("Local Estimate").badgeStyle() }
-                            else if let s = snapshot, s.windows.isEmpty { Text(s.authState.title).font(.caption).foregroundStyle(.secondary) }
                             Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
                         }
                         if let s = snapshot {
+                            if model.failed.contains(id) || s.stale(at: now, interval: Double(model.preferences.minutes * 60)) {
+                                HStack { Text("Stale"); Text(s.observedAt, style: .relative) }.foregroundStyle(.orange).font(.caption)
+                            }
                             if s.changedSchema { Text("Unsupported CLI version").foregroundStyle(.orange) }
                             if s.authState.needsLogin {
                                 Text(id.login).font(.callout.monospaced())
@@ -176,7 +184,9 @@ private struct UsageCard: View {
                 Text(LocalizedStringKey(quota.label))
                 Text(count, format: .number.notation(.compactName).precision(.significantDigits(1 ... 3))).bold()
                 Spacer()
-                if quota.resetsAt == nil { Text("No reset time").foregroundStyle(.secondary) }
+                if snapshot?.source == .estimate { Text("Local Estimate").badgeStyle() }
+                if snapshot?.isGrokSession == true { Text(verbatim: "Grok → /usage").foregroundStyle(.secondary) }
+                else if quota.resetsAt == nil { Text("No reset time").foregroundStyle(.secondary) }
             }.font(.caption)
         } else { Text("Quota unavailable").foregroundStyle(.secondary) }
         if !quota.expired(at: now), let reset = quota.resetsAt {
@@ -193,7 +203,6 @@ private struct UsageCard: View {
 
     @ViewBuilder private func details(_ s: UsageSnapshot, now: Date) -> some View {
         Group {
-            LabeledContent("Login") { Text(s.authState.title) }
             LabeledContent("Source") { Text(s.source.title) }
             LabeledContent("Observed") { Text(s.observedAt.formatted(date: .abbreviated, time: .standard)) }
             LabeledContent("Updated") { Text(s.fetchedAt.formatted(date: .abbreviated, time: .standard)) }
@@ -210,7 +219,9 @@ private struct UsageCard: View {
                     }
                 }
             }
-            if id == .grok && s.windows.isEmpty && s.authState == .signedIn { Text(verbatim: "Grok → /usage").textSelection(.enabled) }
+            if id == .grok, s.authState == .signedIn, s.windows.isEmpty || s.isGrokSession {
+                LabeledContent("Quota unavailable") { Text(verbatim: "Grok → /usage").textSelection(.enabled) }
+            }
             if id == .gemini && s.windows.isEmpty { Text("No CLI quota command").foregroundStyle(.secondary) }
         }.font(.caption).monospacedDigit()
     }

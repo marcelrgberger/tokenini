@@ -28,6 +28,7 @@ struct SetupView: View {
                     Text("Optional Claude status line for usage and reset times. Disable it in Settings.")
                         .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(.secondary)
+                    LegalLinks().font(.callout)
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
             }
             if model.setup.phase == .welcome {
@@ -36,9 +37,10 @@ struct SetupView: View {
             } else {
                 ForEach(ProviderID.allCases) { id in
                     HStack {
+                        ProviderIcon(id: id)
                         Toggle(id.name, isOn: Binding(get: { model.setup.selected.contains(id) }, set: { value in
                             if value { model.setup.selected.insert(id) } else { model.setup.selected.remove(id) }
-                        })).frame(width: 144, alignment: .leading)
+                        })).frame(width: 124, alignment: .leading)
                         VStack(alignment: .leading) {
                             if let detection = model.detected[id] {
                                 if detection.foreign { Text(id == .grok ? "Not the Grok CLI" : "Unsupported CLI version").foregroundStyle(.orange) }

@@ -12,15 +12,6 @@ enum ProviderID: String, Codable, CaseIterable, Identifiable, Sendable {
         case .gemini: "Gemini"
         }
     }
-    var symbol: String {
-        switch self {
-        case .codex: "terminal"
-        case .claude: "sun.max"
-        case .grok: "circle.slash"
-        case .copilot: "eyeglasses"
-        case .gemini: "sparkles"
-        }
-    }
     var tool: Tool {
         switch self {
         case .codex: .codex
@@ -106,8 +97,11 @@ struct UsageSnapshot: Codable, Sendable {
         windows.compactMap(\.resetsAt).filter { $0 > now }.min()
     }
 
+    var isGrokSession: Bool { providerId == .grok && windows.first?.id == "session" }
+
     func stale(at now: Date, interval: TimeInterval) -> Bool {
-        now.timeIntervalSince(observedAt) > max(900, interval + 60)
+        // A session's last turn can be much older than a successful lookup.
+        now.timeIntervalSince(isGrokSession ? fetchedAt : observedAt) > max(900, interval + 60)
     }
 }
 

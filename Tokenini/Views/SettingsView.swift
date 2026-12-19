@@ -5,7 +5,6 @@ struct SettingsView: View {
     @Bindable var model: Dashboard
     @State private var build = false
     @State private var support = false
-    @State private var licenses = false
     @State private var confirmHook = false
     var body: some View {
         TabView {
@@ -22,7 +21,8 @@ struct SettingsView: View {
                 }
                 Picker("Style", selection: $model.preferences.style) {
                     Text("Icon").tag(Preferences.Style.icon)
-                    Text("Icon + %").tag(Preferences.Style.percent)
+                    Text("Icon + %").tag(Preferences.Style.compact)
+                    Text("Icon + name + %").tag(Preferences.Style.percent)
                     Text("Mini bar").tag(Preferences.Style.bar)
                 }
                 Stepper(value: $model.preferences.amber, in: 1 ... (model.preferences.red - 1)) {
@@ -36,6 +36,7 @@ struct SettingsView: View {
             Form {
                 ForEach(Array(model.preferences.order.enumerated()), id: \.element) { index, id in
                     HStack {
+                        ProviderIcon(id: id)
                         Toggle(id.name, isOn: Binding(get: { model.preferences.enabled.contains(id) }, set: { value in
                             var ids = model.preferences.enabled
                             if value { ids.insert(id) } else { ids.remove(id) }
@@ -59,16 +60,21 @@ struct SettingsView: View {
                 let info = Bundle.main.infoDictionary ?? [:]
                 Text(verbatim: "\(info["CFBundleShortVersionString"] as? String ?? "") (\(info["CFBundleVersion"] as? String ?? "")) · MIT")
                 Text(verbatim: "© 2026 DigitalFreedom Global LLC").foregroundStyle(.secondary)
-                Button("Open Source Licenses") { licenses = true }
+                LegalLinks()
                 if build { Text(verbatim: "Build: \(info["BuildBranch"] as? String ?? "local build") \(info["BuildCommit"] as? String ?? "")") }
-                Link("GitHub", destination: URL(string: "https://github.com/marcelrgberger/tokenini")!)
+                HStack(spacing: 16) {
+                    Link("GitHub", destination: URL(string: "https://github.com/marcelrgberger/tokenini")!)
+                    Link(destination: URL(string: "https://github.com/sponsors/marcelrgberger")!) {
+                        Label("GitHub Sponsors", systemImage: "heart")
+                    }
+                }
                 if let updater = model.updater { Button("Check for Updates") { updater.checkForUpdates(nil) } }
                 Button("Support & Feature Requests") { support = true }
             }.tabItem { Label("About", systemImage: "info.circle") }
         }
-        .formStyle(.grouped).frame(width: 510, height: 430)
+        .formStyle(.grouped).frame(width: 540, height: 460)
+        .background(SettingsWindowReader(model: model))
         .statusLineConsent($confirmHook, model: model)
-        .sheet(isPresented: $licenses) { LicenseView() }
         .sheet(isPresented: $support) {
             VStack { SupportView(); Button("Done") { support = false }.padding() }.frame(width: 660, height: 580)
         }
@@ -105,5 +111,35 @@ extension View {
                 Button("Cancel", role: .cancel) {}
                 Button("Enable") { model.setHook(true) }
             } message: { Text("Adds a command to ~/.claude/settings.json. It keeps your current command and saves only usage and reset times. Turn it off here to remove it.") }
+    }
+}
+
+private struct SettingsWindowReader: NSViewRepresentable {
+    let model: Dashboard
+    func makeNSView(context: Context) -> Reader { Reader(model: model) }
+    func updateNSView(_ view: Reader, context: Context) {}
+
+    final class Reader: NSView {
+        let model: Dashboard
+        init(model: Dashboard) {
+            self.model = model
+            super.init(frame: .zero)
+        }
+        required init?(coder: NSCoder) { nil }
+
+        override func viewDidMoveToWindow() {
+            guard let window else { return }
+            model.settingsWindow = window
+            DispatchQueue.main.async { window.bringToFront() }
+        }
+    }
+}
+
+extension NSWindow {
+    func bringToFront() {
+        NSApp.activate(ignoringOtherApps: true)
+        if isMiniaturized { deminiaturize(nil) }
+        makeKeyAndOrderFront(nil)
+        orderFrontRegardless()
     }
 }
