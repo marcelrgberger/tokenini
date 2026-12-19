@@ -45,22 +45,26 @@ jobs:
           echo "Upgrading $installed to $version"
 
       - name: Verify the login item before and after the upgrade
+        timeout-minutes: 3
         run: |
           set -euo pipefail
           prefs='{"order":["codex","claude","grok","copilot","gemini"],"enabled":[],"style":"compact","minutes":0,"amber":80,"red":95,"atLogin":true,"completed":true}'
           defaults write "$ID" preferences -data "$(printf '%s' "$prefs" | xxd -p | tr -d '\n')"
           check_login() {
+            echo "Launching the installed app and checking registration"
             "$APP/Contents/MacOS/Tokenini" &
             pid=$!
-            for _ in {1..15}; do
+            for _ in {1..5}; do
               sleep 2
               kill -0 "$pid"
-              if sfltool dumpbtm | grep -B 6 -E 'URL: (file://)?/Applications/Tokenini\.app/?$' | grep -F 'Disposition: [enabled, allowed'; then
+              sudo -n /usr/bin/sfltool dumpbtm | grep -B 6 -E 'URL: (file://)?/Applications/Tokenini\.app/?$' > "$RUNNER_TEMP/item" || true
+              if grep -F 'Disposition: [enabled, allowed' "$RUNNER_TEMP/item"; then
                 kill -TERM "$pid"
                 wait "$pid" || test $? = 143
                 return
               fi
             done
+            grep -E 'Disposition:|URL:' "$RUNNER_TEMP/item" || true
             echo "Login item was not enabled for $APP"
             exit 1
           }
