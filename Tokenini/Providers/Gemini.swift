@@ -26,7 +26,47 @@ enum Gemini {
         return auth(settings ?? Data("{}".utf8), accounts: accounts)
     }
 
+    static func isAntigravity(_ binary: String) -> Bool {
+        URL(fileURLWithPath: binary).lastPathComponent == "agy"
+    }
+
+    static func loginState(_ binary: String) async throws -> AuthState {
+        guard isAntigravity(binary) else { return login() }
+        do { _ = try await CLIRunner.run(binary, ["login", "--status"]) }
+        catch CLIError.nonZeroExit(1, _) { throw CLIError.notLoggedIn }
+        return .signedIn
+    }
+
+    static func antigravity(_ data: Data) throws -> UsageSnapshot {
+        let response = try JSON.parse(data)
+        guard response["status"] as? String == "SUCCESS",
+              let command = response.object("command"), command["name"] as? String == "usage",
+              let groups = command.object("data")?["groups"] as? [JSON] else { throw CLIError.schemaMismatch }
+        var windows = [QuotaWindow]()
+        for group in groups {
+            guard let buckets = group["buckets"] as? [JSON] else { continue }
+            for bucket in buckets {
+                guard let id = bucket["id"] as? String, id.hasPrefix("gemini-") else { continue }
+                guard let remaining = bucket.number("remaining_fraction"), (0 ... 1).contains(remaining),
+                      !windows.contains(where: { $0.id == id }) else { throw CLIError.schemaMismatch }
+                let label: String
+                switch id {
+                case "gemini-5h": label = "5h"
+                case "gemini-weekly": label = "7d"
+                default: continue
+                }
+                let reset = bucket.date("reset_time").flatMap { $0.timeIntervalSince1970 > 0 ? $0 : nil }
+                windows.append(.init(id: id, label: label, usedPercent: 100 - remaining * 100, resetsAt: reset))
+            }
+        }
+        return .init(providerId: .gemini, authState: .signedIn, windows: windows.sorted { $0.label < $1.label })
+    }
+
     static func fetch(_ binary: String) async throws -> UsageSnapshot {
+        if isAntigravity(binary) {
+            _ = try await loginState(binary)
+            return try antigravity(await CLIRunner.run(binary, ["usage", "--json"]))
+        }
         let mode = login()
         var snapshot = UsageSnapshot(providerId: .gemini, authState: mode)
         guard mode == .unknown || mode == .accountDetected else { return snapshot }

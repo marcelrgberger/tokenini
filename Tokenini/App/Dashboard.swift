@@ -247,7 +247,8 @@ final class Dashboard {
     }
 
     func install(_ id: ProviderID) {
-        guard getuid() != 0, geteuid() != 0, installTask == nil, let args = Setup.installArguments(id) else { return }
+        guard getuid() != 0, geteuid() != 0, installTask == nil else { return }
+        let args = Setup.installArguments(id, alongsideExisting: detected[id]?.binary != nil)
         setup.phase = .installing(id)
         setup.progress = ["brew " + args.joined(separator: " ")]
         installTask = Task {
@@ -279,7 +280,7 @@ final class Dashboard {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
             let script = dir.appending(path: "Tokenini.command")
             let executable = "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'"
-            let args = id.login.split(separator: " ").dropFirst().joined(separator: " ")
+            let args = id.loginArguments(for: path)
             let command = "#!/bin/zsh -f\n/bin/rm -f -- \"$0\"\n/bin/rmdir -- \"$0:h\"\nexec \(executable) \(args)\n"
             try command.write(to: script, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: script.path)
@@ -293,7 +294,11 @@ final class Dashboard {
     }
 
     func returned() {
-        if case .login = setup.phase, !checkedLogin { checkedLogin = true; scan(onboarding: true) }
+        if case .login(let id) = setup.phase, !checkedLogin {
+            checkedLogin = true
+            if setupWindow?.isVisible == true { scan(onboarding: true) }
+            else { refresh(.manual, only: id) }
+        }
         if setup.phase == .homebrew { scan(onboarding: true) }
     }
 }

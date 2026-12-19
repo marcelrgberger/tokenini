@@ -9,6 +9,13 @@ final class ProviderTests: XCTestCase {
         XCTAssertEqual(live.planInfo?.name, "plus")
         XCTAssertEqual(live.windows.map(\.label), ["7d"])
         XCTAssertEqual(live.windows.first?.remainingPercent, 77)
+        let both = try Codex.rpc(Data("""
+        {"id":2,"result":{"account":{"type":"chatgpt"}}}
+        {"id":3,"result":{"rateLimits":{"primary":{"usedPercent":35,"windowDurationMins":300,"resetsAt":1800000000},"secondary":{"usedPercent":12,"windowDurationMins":10080,"resetsAt":1800200000}}}}
+        """.utf8))
+        XCTAssertEqual(both.windows.map(\.label), ["5h", "7d"])
+        XCTAssertEqual(both.windows.map(\.remainingPercent), [65, 88])
+        XCTAssertEqual(both.windows.map { $0.resetsAt?.timeIntervalSince1970 }, [1800000000, 1800200000])
         let log = try Codex.rollout(fixture("codex-0.179.0-rollout.jsonl"))
         XCTAssertEqual(log.windows.first?.resetsAt, live.windows.first?.resetsAt)
         XCTAssertEqual(log.observedAt, Date(timeIntervalSince1970: 1796119200))
@@ -95,6 +102,10 @@ final class ProviderTests: XCTestCase {
         let result = try Claude.parse(fixture("claude-2.1.345-auth.json"), status: fixture("claude-status-example.json"))
         XCTAssertEqual(result.windows.map(\.usedPercent), [25.5, 12])
         XCTAssertEqual(result.windows.last?.resetPrecision, .exact)
+        let weekly = try Claude.parse(fixture("claude-2.1.345-auth.json"), status: fixture("claude-weekly.json"))
+        XCTAssertEqual(weekly.windows.map(\.label), ["7d"])
+        XCTAssertEqual(weekly.windows.first?.remainingPercent, 88)
+        XCTAssertEqual(weekly.windows.first?.resetsAt?.timeIntervalSince1970, 1800200000)
         let billing = Data(#"{"loggedIn":true,"authMethod":"api_key"}"#.utf8)
         XCTAssertEqual(try Claude.parse(billing).authState, .notASubscription)
     }
@@ -142,6 +153,89 @@ final class ProviderTests: XCTestCase {
         let snapshot = UsageSnapshot(providerId: .codex, authState: .signedIn, windows: [expired, weekly, derived])
         XCTAssertEqual(snapshot.nextReset(after: now), derived.resetsAt)
         XCTAssertNil(snapshot.nextReset(after: now.addingTimeInterval(301)))
+    }
+
+    func testAntigravityReportsOnlyGeminiBucketsAndSkipsMissingResets() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let cli = dir.appending(path: "agy")
+        let stub = """
+        #!/bin/sh
+        case "$*" in
+          "--version") echo 1.6.1 ;;
+          "--help") printf 'Usage of antigravity:\\n  login   Sign in to your account\\n  usage   Show account quota usage\\n' >&2 ;;
+          "login --status") exit 0 ;;
+          "usage --json") echo '\(String(decoding: try fixture("antigravity-1.6.1-example.json"), as: UTF8.self))' ;;
+          *) exit 2 ;;
+        esac
+        """
+        try stub.write(to: cli, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: cli.path)
+        let binary = try await BinaryResolver().resolve(.gemini, directories: [dir.path])
+        let result = try await Gemini.fetch(binary)
+        XCTAssertEqual(result.authState, .signedIn)
+        XCTAssertEqual(result.windows.map(\.label), ["5h", "7d"])
+        XCTAssertEqual(result.windows.map(\.usedPercent), [0, 75])
+        XCTAssertNil(result.windows.first?.resetsAt)
+        XCTAssertEqual(result.windows.last?.resetsAt, try Date("2027-01-03T19:00:00Z", strategy: .iso8601))
+    }
+
+    func testGrokBuildSignOutKeepsExistingSessionSeparate() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let current = dir.appending(path: "agent-host-2.0.25-macos-aarch64")
+        let old = dir.appending(path: "grok")
+        try "#!/bin/sh\necho 'Not signed in' >&2\nexit 1\n".write(to: current, atomically: true, encoding: .utf8)
+        let legacy = """
+        #!/bin/sh
+        case "$1" in
+          models) echo 'You are logged in with grok.com.' ;;
+          sessions) echo '12345678-1234-4321-8123-123456789abc  example' ;;
+          usage) echo '\(String(decoding: try fixture("grok-1.0.116-session.json"), as: UTF8.self))' ;;
+        esac
+        """
+        try legacy.write(to: old, atomically: true, encoding: .utf8)
+        for file in [current, old] {
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)
+        }
+        let result = try await Grok.fetch(current.path, legacy: old.path)
+        XCTAssertTrue(result.authState.needsLogin)
+        XCTAssertTrue(result.isGrokSession)
+        XCTAssertNil(result.windows.first?.usedPercent)
+    }
+
+    func testGrokBuildWeeklyLimitAndSignOut() async throws {
+        let value = try Grok.parse(Data(#"{"plan":"SuperGrok","usedPercent":38,"period":"weekly","resetsAt":"2027-01-03T19:00:00Z"}"#.utf8))
+        XCTAssertEqual(value.windows.first?.label, "7d")
+        XCTAssertEqual(value.windows.first?.remainingPercent, 62)
+        XCTAssertNotNil(value.windows.first?.resetsAt)
+        do {
+            _ = try await CLIRunner.run("/bin/sh", ["-c", "echo 'Error: Not signed in.' >&2; exit 1"])
+            XCTFail("Accepted an unsigned session")
+        } catch CLIError.notLoggedIn {}
+    }
+
+    func testAntigravitySignedOutExitDoesNotDependOnTranslatedMessage() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let cli = dir.appending(path: "agy")
+        try "#!/bin/sh\n[ \"$*\" = 'login --status' ] || exit 3\nexit 1\n".write(to: cli, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: cli.path)
+        let login = await LocalProvider(.gemini).loginState(cli.path)
+        XCTAssertEqual(login, .authRequired)
+    }
+
+    func testAntigravityRejectsInvalidPercentagesAndAllowsInformationalGroups() throws {
+        let live = try Gemini.antigravity(fixture("antigravity-1.6.1-weekly.json"))
+        XCTAssertEqual(live.windows.map(\.usedPercent), [0])
+        XCTAssertNotNil(live.nextReset(after: .distantPast))
+        let bad = Data(#"{"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"buckets":[{"id":"gemini-5h","remaining_fraction":1.2}]}]}}}"#.utf8)
+        XCTAssertThrowsError(try Gemini.antigravity(bad))
+        let info = Data(#"{"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"name":"Info"}]}}}"#.utf8)
+        XCTAssertTrue(try Gemini.antigravity(info).windows.isEmpty)
     }
 
     func testGeminiNeverTreatsPromptModeAsUsageCommand() throws {

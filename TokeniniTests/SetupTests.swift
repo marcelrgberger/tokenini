@@ -8,7 +8,7 @@ final class SetupTests: XCTestCase {
         setup.selected = [.codex, .gemini]
         setup.apply([.claude: .init(binary: "claude"), .gemini: .init(binary: "gemini")])
         XCTAssertEqual(setup.selected, [.codex, .gemini])
-        XCTAssertNil(Setup.installArguments(.gemini))
+        XCTAssertEqual(Setup.installArguments(.gemini), ["install", "--cask", "antigravity-cli"])
         XCTAssertEqual(Setup.installArguments(.grok), ["install", "--cask", "grok-build"])
         XCTAssertNil(Setup.safeProgress("Password: private"))
     }

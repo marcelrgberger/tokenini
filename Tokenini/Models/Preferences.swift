@@ -65,13 +65,13 @@ struct Setup {
         phase = .choosing
     }
 
-    static func installArguments(_ id: ProviderID) -> [String]? {
+    static func installArguments(_ id: ProviderID, alongsideExisting: Bool = false) -> [String] {
         switch id {
         case .codex: ["install", "--cask", "codex"]
         case .claude: ["install", "--cask", "claude-code"]
-        case .grok: ["install", "--cask", "grok-build"]
+        case .grok: ["install", "--cask"] + (alongsideExisting ? ["--no-binaries"] : []) + ["grok-build"]
         case .copilot: ["install", "gh"]
-        case .gemini: nil // The Homebrew formula was disabled on 2026-12-18.
+        case .gemini: ["install", "--cask", "antigravity-cli"]
         }
     }
 

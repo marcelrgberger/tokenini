@@ -37,7 +37,7 @@ actor LocalProvider: UsageProvider {
                 _ = try await CLIRunner.run(binary, ["auth", "status", "--hostname", "github.com"])
                 return .signedIn
             case .grok: return try Grok.auth(await CLIRunner.run(binary, ["models"]))
-            case .gemini: return Gemini.login()
+            case .gemini: return try await Gemini.loginState(binary)
             }
         } catch CLIError.notLoggedIn { return .authRequired }
         catch { return .unknown }
@@ -47,7 +47,11 @@ actor LocalProvider: UsageProvider {
         if id == .codex { return try await codex() }
         let binary = try await BinaryResolver.shared.resolve(id.tool)
         switch id {
-        case .grok: return try await Grok.fetch(binary)
+        case .grok:
+            var legacy: String?
+            if Grok.isCask(binary), let other = try? await BinaryResolver.shared.resolve(.grok, preferCask: false),
+               URL(fileURLWithPath: other).resolvingSymlinksInPath().path != binary { legacy = other }
+            return try await Grok.fetch(binary, legacy: legacy)
         case .claude: return try await claude(binary)
         case .copilot: return try Copilot.parse(await CLIRunner.run(binary, ["api", "--hostname", "github.com", "/copilot_internal/user"]))
         case .gemini: return try await Gemini.fetch(binary)

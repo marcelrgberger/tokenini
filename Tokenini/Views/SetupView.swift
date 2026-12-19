@@ -44,12 +44,16 @@ struct SetupView: View {
                         VStack(alignment: .leading) {
                             if let detection = model.detected[id] {
                                 if detection.foreign { Text(id == .grok ? "Not the Grok CLI" : "Unsupported CLI version").foregroundStyle(.orange) }
-                                else if detection.binary != nil { Text("Installed").foregroundStyle(.green) }
+                                else if let binary = detection.binary {
+                                    if id == .gemini { Text(verbatim: Gemini.isAntigravity(binary) ? "Antigravity" : "Gemini CLI") }
+                                    else if id == .grok { Text(verbatim: Grok.isCask(binary) ? "Grok Build" : "Grok CLI") }
+                                    else { Text("Installed").foregroundStyle(.green) }
+                                }
                                 else { Text("CLI missing") }
                                 if !detection.apps.isEmpty { Text(detection.apps.joined(separator: ", ")).font(.caption) }
                             }
                         }.frame(width: 135, alignment: .leading)
-                        if let detection = model.detected[id], detection.binary != nil {
+                        if let detection = model.detected[id], let binary = detection.binary {
                             if model.refreshing.contains(id) {
                                 ProgressView().controlSize(.small)
                                 Text("Checking…").foregroundStyle(.secondary)
@@ -58,13 +62,15 @@ struct SetupView: View {
                                 Label(auth.title, systemImage: auth == .signedIn ? "checkmark.circle.fill" : "info.circle")
                                     .foregroundStyle(auth == .signedIn ? Color.green : Color.secondary)
                                 Spacer()
-                                if auth.needsLogin { Button("Sign in") { model.login(id) }.help(id.login) }
+                                if detection.usesLegacyCLI {
+                                    installButton(id, alongsideExisting: true)
+                                } else if auth.needsLogin {
+                                    Button("Sign in") { model.login(id) }.help(id.loginCommand(for: binary))
+                                }
                             }
                         } else if model.detected[id]?.foreign == false {
                             Spacer()
-                            if Setup.installArguments(id) != nil {
-                                Button("Install") { model.install(id) }
-                            } else { Text("Unavailable in Homebrew").foregroundStyle(.secondary) }
+                            installButton(id, alongsideExisting: false)
                         }
                     }.frame(height: 32).disabled(busy)
                 }
@@ -75,7 +81,10 @@ struct SetupView: View {
                 case .installing: Button("Cancel") { model.cancelInstall() }
                 case .homebrew:
                     Link("Get the Homebrew .pkg", destination: URL(string: "https://github.com/Homebrew/brew/releases/latest")!)
-                case .login(let id): Text(id.login).font(.body.monospaced())
+                case .login(let id):
+                    if let binary = model.detected[id]?.binary {
+                        Text(id.loginCommand(for: binary)).font(.body.monospaced()).textSelection(.enabled)
+                    }
                 default: EmptyView()
                 }
                 if let notice = model.notice { Text(notice).foregroundStyle(.orange) }
@@ -90,6 +99,17 @@ struct SetupView: View {
         .padding(24).frame(width: 680).fixedSize(horizontal: false, vertical: true)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.returned() }
     }
+
+    private func installButton(_ id: ProviderID, alongsideExisting: Bool) -> some View {
+        let arguments = Setup.installArguments(id, alongsideExisting: alongsideExisting)
+        return Button {
+            model.install(id)
+        } label: {
+            Text("Install")
+            if id == .gemini { Text(verbatim: "Antigravity") }
+            if id == .grok { Text(verbatim: "Grok Build") }
+        }.help("brew " + arguments.joined(separator: " "))
+    }
 }
 
 extension AuthState {
@@ -98,6 +118,7 @@ extension AuthState {
         case .signedIn: "Signed in"
         case .accountDetected: "Account detected"
         case .authRequired: "Sign in required"
+        case .quotaLoginRequired: "Sign in for limits"
         case .cliMissing: "CLI missing"
         case .unsupported: "Unsupported CLI version"
         case .notASubscription: "Not a subscription"

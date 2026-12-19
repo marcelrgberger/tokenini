@@ -45,6 +45,19 @@ final class RuntimeTests: XCTestCase {
         } catch CLIError.nonZeroExit {}
     }
 
+    func testForeignAgyCannotHideWorkingGeminiOrReceiveLoginCommands() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for (name, help) in [("agy", "Unrelated tool"), ("gemini", "Usage: gemini - Gemini CLI")] {
+            let cli = dir.appending(path: name)
+            try "#!/bin/sh\necho '\(help)'\n".write(to: cli, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: cli.path)
+        }
+        let found = try await BinaryResolver().resolve(.gemini, directories: [dir.path])
+        XCTAssertEqual(found, dir.appending(path: "gemini").path)
+    }
+
     func testRejectsForeignGrok() {
         XCTAssertFalse(Tool.grok.matches(version: "grok 1.0.116", help: "regular expression parser"))
         XCTAssertTrue(Tool.grok.matches(version: "grok 1.0.116 (hash) [stable]", help: "Grok Build TUI\nUsage: grok [OPTIONS]\n  usage   Print your plan's usage"))

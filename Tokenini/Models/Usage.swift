@@ -21,14 +21,25 @@ enum ProviderID: String, Codable, CaseIterable, Identifiable, Sendable {
         case .gemini: .gemini
         }
     }
-    var login: String {
+    func loginArguments(for binary: String) -> String {
         switch self {
-        case .codex: "codex login"
-        case .claude: "claude"
-        case .grok: "grok login"
-        case .copilot: "gh auth login"
-        case .gemini: "gemini"
+        case .codex, .grok: "login"
+        case .claude: ""
+        case .copilot: "auth login"
+        case .gemini: Gemini.isAntigravity(binary) ? "login" : ""
         }
+    }
+
+    func loginCommand(for binary: String) -> String {
+        let name: String
+        if self == .grok && Grok.isCask(binary) {
+            let linked = ["/opt/homebrew/bin/grok", "/usr/local/bin/grok"].contains {
+                URL(fileURLWithPath: $0).resolvingSymlinksInPath().path == binary
+            }
+            name = linked ? "grok" : binary
+        } else { name = URL(fileURLWithPath: binary).lastPathComponent }
+        let arguments = loginArguments(for: binary)
+        return arguments.isEmpty ? name : name + " " + arguments
     }
     var applications: [String] {
         switch self {
@@ -42,8 +53,8 @@ enum ProviderID: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 enum AuthState: String, Codable, Sendable {
-    case signedIn, authRequired, cliMissing, notASubscription, unsupported, unknown, accountDetected
-    var needsLogin: Bool { self == .authRequired }
+    case signedIn, authRequired, quotaLoginRequired, cliMissing, notASubscription, unsupported, unknown, accountDetected
+    var needsLogin: Bool { self == .authRequired || self == .quotaLoginRequired }
 }
 enum Source: String, Codable, Sendable { case cli, undocumentedAPI, localLogs, estimate }
 enum ResetPrecision: String, Codable, Sendable { case exact, derived, estimated }
@@ -119,6 +130,11 @@ struct DetectionResult: Sendable {
     var binary: String?
     var apps: [String] = []
     var foreign = false
+    var usesLegacyCLI: Bool {
+        guard let binary else { return false }
+        let name = URL(fileURLWithPath: binary).lastPathComponent
+        return name == "gemini" || (name == "grok" && !Grok.isCask(binary))
+    }
     var installed: Bool { binary != nil || !apps.isEmpty }
 }
 

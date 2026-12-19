@@ -1,0 +1,3 @@
+{"status":"SUCCESS","num_turns":0,"command":{"name":"usage","data":{"groups":[
+  {"name":"Gemini Models","buckets":[{"id":"gemini-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":1,"reset_time":"2027-01-03T19:00:00Z"}]}
+]}}}

@@ -121,7 +121,7 @@ enum CLIRunner {
             if arguments == ["auth", "status", "--json"],
                let auth = try? JSON.parse(output[0]), auth["loggedIn"] as? Bool == false { throw CLIError.notLoggedIn }
             let message = String(decoding: output[1], as: UTF8.self).lowercased()
-            if ["not logged in", "not authenticated", "auth login", "please log in", "sign in to", "unauthorized", "http 401"]
+            if ["not logged in", "not signed in", "not authenticated", "auth login", "please log in", "sign in to", "unauthorized", "http 401"]
                 .contains(where: message.contains) { throw CLIError.notLoggedIn }
             if message.contains("429") || message.contains("rate limit exceeded") {
                 let seconds = message.firstMatch(of: /retry-after:\s*(\d+)/).flatMap { Double($0.1) }
@@ -130,7 +130,7 @@ enum CLIRunner {
             let reason = message.contains("can't show your plan's usage") ? "unavailable" : "command failed"
             throw CLIError.nonZeroExit(status & 127 == 0 ? status >> 8 : -(status & 127), reason)
         }
-        if arguments == ["login", "status"] { return output[1] + output[0] }
+        if arguments == ["login", "status"] || arguments == ["--help"] { return output[1] + output[0] }
         return output[0]
     }
 }

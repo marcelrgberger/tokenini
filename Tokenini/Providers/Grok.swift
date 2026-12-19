@@ -1,6 +1,10 @@
 import Foundation
 
 enum Grok {
+    static func isCask(_ binary: String) -> Bool {
+        URL(fileURLWithPath: binary).lastPathComponent.hasPrefix("agent-host-")
+    }
+
     static func auth(_ data: Data) -> AuthState {
         let first = String(decoding: data, as: UTF8.self).split(separator: "\n").first
         switch first {
@@ -24,10 +28,12 @@ enum Grok {
                     return try window.window(id: "\(index)", label: label)
                 }
             } else if value["used_percent"] != nil || value["usedPercent"] != nil {
-                windows = [try value.window(id: "plan", label: "Plan")]
+                let label = value["period"] as? String == "weekly" ? "7d" : "Plan"
+                windows = [try value.window(id: "plan", label: label)]
             } else if plan == nil { throw CLIError.schemaMismatch }
             return .init(providerId: .grok, authState: .signedIn, planInfo: plan, windows: windows)
         }
+        if text == "Usage limits are managed by your team." { return .init(providerId: .grok, authState: .signedIn) }
         if text.contains("can't show your plan's usage") { return .init(providerId: .grok, authState: .unknown) }
         if text.localizedCaseInsensitiveContains("not logged in") || text.localizedCaseInsensitiveContains("grok login") {
             return .init(providerId: .grok, authState: .authRequired)
@@ -81,8 +87,16 @@ enum Grok {
         }
     }
 
-    static func fetch(_ binary: String) async throws -> UsageSnapshot {
-        let mode = try auth(await CLIRunner.run(binary, ["models"]))
+    static func fetch(_ binary: String, legacy: String? = nil) async throws -> UsageSnapshot {
+        let mode: AuthState
+        do { mode = try auth(await CLIRunner.run(binary, ["models"])) }
+        catch CLIError.notLoggedIn { mode = .authRequired }
+        if mode.needsLogin, let legacy,
+           let models = try? await CLIRunner.run(legacy, ["models"]), auth(models) == .signedIn {
+            var session = try await latestSession(legacy, login: .signedIn)
+            session.authState = .quotaLoginRequired
+            return session
+        }
         if mode.needsLogin || mode == .notASubscription { return .init(providerId: .grok, authState: mode) }
         do { return try parse(await CLIRunner.run(binary, ["usage", "--json"])) }
         catch CLIError.nonZeroExit(_, "unavailable") { return try await latestSession(binary, login: mode) }

@@ -67,7 +67,7 @@ struct Popover: View {
             }
             if let notice = model.notice { Text(notice).font(.caption).foregroundStyle(.orange).padding(8) }
         }.frame(width: 410).background(.regularMaterial)
-            .onAppear { model.refresh(.menu) }
+            .onAppear { model.returned(); model.refresh(.menu) }
             .statusLineConsent($confirmHook, model: model)
     }
 }
@@ -117,9 +117,7 @@ private struct UsageCard: View {
                                 HStack { Text("Stale"); Text(s.observedAt, style: .relative) }.foregroundStyle(.orange).font(.caption)
                             }
                             if s.changedSchema { Text("Unsupported CLI version").foregroundStyle(.orange) }
-                            if s.authState.needsLogin {
-                                Text(id.login).font(.callout.monospaced())
-                            } else if s.windows.isEmpty {
+                            if s.windows.isEmpty {
                                 if [.signedIn, .accountDetected, .unknown].contains(s.authState) {
                                     HStack {
                                         Text("Quota unavailable")
@@ -135,6 +133,9 @@ private struct UsageCard: View {
                         } else { Text("Quota unavailable").foregroundStyle(.secondary) }
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
+                if let detection = model.detected[id], let s = snapshot {
+                    accessHelp(s, detection: detection)
+                }
                 if expanded {
                     Divider()
                     if let s = snapshot { details(s, now: now) }
@@ -159,6 +160,34 @@ private struct UsageCard: View {
             .padding(.horizontal, 12).padding(.vertical, 9)
             .background(.background.opacity(0.78), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(expanded ? tint.opacity(0.35) : Color.secondary.opacity(0.14)))
+        }
+    }
+
+    @ViewBuilder private func accessHelp(_ snapshot: UsageSnapshot, detection: DetectionResult) -> some View {
+        let empty = snapshot.windows.isEmpty || snapshot.isGrokSession
+        if detection.foreign || snapshot.authState == .unsupported {
+            if id == .gemini || id == .grok {
+                let cask = id == .gemini ? "antigravity-cli" : "grok-build"
+                Text(verbatim: "brew upgrade --cask " + cask).font(.caption.monospaced()).textSelection(.enabled)
+            }
+        } else if snapshot.authState == .cliMissing || (detection.usesLegacyCLI && empty && snapshot.authState != .notASubscription) {
+            let args = Setup.installArguments(id, alongsideExisting: detection.binary != nil)
+            HStack {
+                Text(verbatim: "brew " + args.joined(separator: " ")).font(.caption.monospaced()).textSelection(.enabled)
+                Spacer()
+                Button("Run setup again") { model.showSetup(); model.scan(onboarding: true) }
+            }.controlSize(.small)
+        } else if snapshot.authState.needsLogin, let binary = detection.binary {
+            let command = id.loginCommand(for: binary)
+            HStack {
+                if command.hasPrefix("/") { Text(verbatim: "Grok Build") }
+                else { Text(verbatim: command).font(.callout.monospaced()).textSelection(.enabled) }
+                Spacer()
+                Button("Sign in") { model.login(id) }.help(command)
+            }.controlSize(.small)
+            if expanded && command.hasPrefix("/") {
+                Text(verbatim: command).font(.caption.monospaced()).textSelection(.enabled)
+            }
         }
     }
 
@@ -222,7 +251,6 @@ private struct UsageCard: View {
             if id == .grok, s.authState == .signedIn, s.windows.isEmpty || s.isGrokSession {
                 LabeledContent("Quota unavailable") { Text(verbatim: "Grok → /usage").textSelection(.enabled) }
             }
-            if id == .gemini && s.windows.isEmpty { Text("No CLI quota command").foregroundStyle(.secondary) }
         }.font(.caption).monospacedDigit()
     }
 }
