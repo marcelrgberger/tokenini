@@ -15,9 +15,9 @@ Configure a GitHub environment named `release` with a main-only branch rule and 
 | MACOS_APPSTORE_API_KEY_ID | Key ID |
 | MACOS_APPSTORE_API_ISSUER_ID | Issuer ID |
 | SPARKLE_PRIVATE_KEY | Tokenini-specific Sparkle signing key |
-| DEPLOY_GITHUB_TOKEN | Fine-grained contents write access restricted to marcelrgberger/homebrew-tap |
+| HOMEBREW_TAP_DEPLOY_KEY | SSH private key paired with a write-enabled deploy key on marcelrgberger/homebrew-tap only |
 
-Set the environment variable `SPARKLE_PUBLIC_KEY` to the matching public key. The build uses team 7TSZJCJY88 from project.yml. Keep all private values out of the checkout and build logs.
+Set the GitHub Actions variable `SPARKLE_PUBLIC_KEY` to the matching public key. The workflow checks the exported app for that key and the Developer ID Application identity of DigitalFreedom Global LLC, team `7TSZJCJY88`. Keep all private values out of the checkout and build logs.
 
 ## Before publishing
 

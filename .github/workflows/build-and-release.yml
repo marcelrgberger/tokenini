@@ -75,6 +75,7 @@ jobs:
           security import "$KEYS/cert.p12" -k "$keychain" -P "$CERT_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$keychain"
           security list-keychains -d user -s "$keychain"
+          security find-identity -v -p codesigning "$keychain" | grep -F '"Developer ID Application: DigitalFreedom Global LLC (7TSZJCJY88)"'
       - name: Archive and export
         env:
           PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
@@ -92,6 +93,9 @@ jobs:
           plutil -insert signingCertificate -string 'Developer ID Application' build/export.plist
           xcodebuild -exportArchive -archivePath build/Tokenini.xcarchive \
             -exportPath build/export -exportOptionsPlist build/export.plist
+          app=build/export/Tokenini.app
+          codesign -dvvv "$app" 2>&1 | grep -Fx 'Authority=Developer ID Application: DigitalFreedom Global LLC (7TSZJCJY88)'
+          test "$(plutil -extract SUPublicEDKey raw "$app/Contents/Info.plist")" = "$PUBLIC_KEY"
       - name: Notarize, staple and package
         env:
           API_KEY: ${{ secrets.MACOS_APPSTORE_API_KEY_BASE64 }}
@@ -117,7 +121,7 @@ jobs:
           repository: marcelrgberger/homebrew-tap
           path: tap
           ref: main
-          token: ${{ secrets.DEPLOY_GITHUB_TOKEN }}
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
       - name: Validate cask
         run: |
           ruby scripts/update-tap.rb tap build/Tokenini.dmg
@@ -140,6 +144,9 @@ jobs:
         run: |
           git config user.name "Marcel R. G. Berger"
           git config user.email "hello@marcelrgberger.com"
+          for role in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+            [[ "$(git var "$role")" == 'Marcel R. G. Berger <hello@marcelrgberger.com> '* ]] || exit 1
+          done
           git add Casks/tokenini.rb README.md
           git diff --cached --quiet && exit 0
           git commit -m "Update Tokenini to $VERSION"
