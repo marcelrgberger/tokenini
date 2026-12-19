@@ -1,0 +1,92 @@
+name: Homebrew installation check
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/**', 'bug/**']
+    paths: ['.github/workflows/homebrew-check.yml']
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: xcode-27
+    timeout-minutes: 12
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+      APP: /Applications/Tokenini.app
+      ID: za.co.digitalfreedom.Tokenini
+      CASK: marcelrgberger/tap/tokenini
+    steps:
+      - name: Install the previous cask on a fresh runner
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test ! -e "$APP"
+          brew tap marcelrgberger/tap
+          brew trust --cask "$CASK"
+          tap=$(brew --repository marcelrgberger/tap)
+          file=Casks/tokenini.rb
+          version=$(awk -F'"' '/^  version /{print $2}' "$tap/$file")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          previous=$(git -C "$tap" log -2 -G '^  version "' --format=%H -- "$file" | sed -n '2p')
+          if [[ -n "$previous" ]]; then
+            git -C "$tap" show "$previous:$file" > "$tap/$file"
+          else
+            # The first release has no predecessor. Exercise the upgrade using the same signed DMG.
+            test "$version" = 1.0.0
+            sed -i '' -e 's/version "1.0.0"/version "0.0.0"/' -e 's/#{version}/1.0.0/' "$tap/$file"
+          fi
+          brew install --cask "$CASK"
+          git -C "$tap" restore -- "$file"
+          test -x "$APP/Contents/MacOS/Tokenini"
+          installed=$(brew list --cask --versions tokenini)
+          [[ "$installed" == tokenini\ * && "$installed" != "tokenini $version" ]]
+          echo "Upgrading $installed to $version"
+
+      - name: Verify the login item before and after the upgrade
+        run: |
+          set -euo pipefail
+          prefs='{"order":["codex","claude","grok","copilot","gemini"],"enabled":[],"style":"compact","minutes":0,"amber":80,"red":95,"atLogin":true,"completed":true}'
+          defaults write "$ID" preferences -data "$(printf '%s' "$prefs" | xxd -p | tr -d '\n')"
+          check_login() {
+            "$APP/Contents/MacOS/Tokenini" &
+            pid=$!
+            for _ in {1..15}; do
+              sleep 2
+              kill -0 "$pid"
+              if sfltool dumpbtm | grep -B 6 -E 'URL: (file://)?/Applications/Tokenini\.app/?$' | grep -F 'Disposition: [enabled, allowed'; then
+                kill -TERM "$pid"
+                wait "$pid" || test $? = 143
+                return
+              fi
+            done
+            echo "Login item was not enabled for $APP"
+            exit 1
+          }
+          check_login
+          brew upgrade --cask tokenini
+          brew list --cask --versions tokenini | grep -Fx "tokenini $VERSION"
+          test "$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")" = "$VERSION"
+          codesign --verify --deep --strict "$APP"
+          spctl --assess --type execute --verbose "$APP"
+          xcrun stapler validate "$APP"
+          check_login
+
+      - name: Verify zap removes app data and keeps CLI configuration
+        run: |
+          set -euo pipefail
+          support="$HOME/Library/Application Support/Tokenini"
+          cache="$HOME/Library/Caches/$ID"
+          prefs="$HOME/Library/Preferences/$ID.plist"
+          mkdir -p "$support/Claude" "$cache" "$HOME/.claude"
+          touch "$support/Claude/limits.json" "$cache/probe" "$HOME/.claude/tokenini-check"
+          test -f "$prefs"
+          brew uninstall --zap --cask tokenini
+          for item in "$APP" "$support" "$cache" "$prefs"; do
+            if [[ -e "$item" ]]; then
+              echo "Unexpected item after zap: $item"
+              exit 1
+            fi
+          done
+          test -f "$HOME/.claude/tokenini-check"
