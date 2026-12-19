@@ -1,20 +1,20 @@
 # Tokenini
 
-Native macOS menu bar app to monitor AI usage, quotas, and consumption across Codex, Claude, Grok, and other locally installed AI tools.
+Native macOS menu bar app that shows your AI **subscription plan usage** at a glance: plan tier, used, remaining, and the exact reset countdown for Codex (ChatGPT), Claude, Grok, GitHub Copilot and Gemini.
 
-## Planned Features
+## How it works
 
-- Native Swift / SwiftUI macOS menu bar app (`LSUIElement`, macOS 14.0 Sonoma+)
-- Automatic detection of locally installed AI CLIs and desktop apps (Codex, Claude / Claude Code, Grok / Grok Bot, GitHub Copilot, Gemini CLI, Ollama)
-- Unified usage, quota, and reset-window overview in a lightweight popover
-- Open-source distribution via Homebrew Cask
+- Reads usage from the AI CLIs you already have installed and logged in (Codex CLI, Claude Code, Grok CLI, GitHub CLI / Copilot CLI, Gemini CLI). **No API keys needed.**
+- For every subscription: plan / tier name, used % and remaining % per window (e.g. 5 hours, 7 days, monthly), and the exact reset time.
+- First-run onboarding detects installed CLIs, asks which subscriptions you use, and offers 1-click installation of missing CLIs via Homebrew (with a guided Homebrew install if needed, only on your click).
+- Native Swift / SwiftUI, macOS 14 Sonoma or later, menu bar only.
 
 ## Planned Installation
 
-```bash
+\`\`\`bash
 brew install --cask marcelrgberger/tap/tokenini
-```
+\`\`\`
 
 ## Status
 
-Planning & ticket breakdown complete. Implementation will begin in a dedicated build session.
+Planning complete. Implementation starts in a dedicated build session.
