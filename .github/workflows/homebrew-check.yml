@@ -19,6 +19,7 @@ jobs:
       CASK: marcelrgberger/tap/tokenini
     steps:
       - name: Install the previous cask on a fresh runner
+        id: install
         run: |
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
@@ -52,32 +53,34 @@ jobs:
           defaults write "$ID" preferences -data "$(printf '%s' "$prefs" | xxd -p | tr -d '\n')"
           check_login() {
             echo "Launching the installed app and checking registration"
-            "$APP/Contents/MacOS/Tokenini" &
-            pid=$!
-            for _ in {1..5}; do
+            spctl --assess --type execute --verbose "$APP"
+            open -g "$APP"
+            for _ in {1..10}; do
               sleep 2
-              kill -0 "$pid"
-              sudo -n /usr/bin/sfltool dumpbtm | grep -B 6 -E 'URL: (file://)?/Applications/Tokenini\.app/?$' > "$RUNNER_TEMP/item" || true
-              if grep -F 'Disposition: [enabled, allowed' "$RUNNER_TEMP/item"; then
-                kill -TERM "$pid"
-                wait "$pid" || test $? = 143
+              sudo -n /usr/bin/sfltool dumpbtm | tee "$RUNNER_TEMP/login-items" >/dev/null
+              if grep -B 8 -F "Bundle Identifier: $ID" "$RUNNER_TEMP/login-items" | grep -F 'Disposition: [enabled, allowed'; then
+                pkill -TERM -x Tokenini
                 return
               fi
             done
-            grep -E 'Disposition:|URL:' "$RUNNER_TEMP/item" || true
-            echo "Login item was not enabled for $APP"
-            exit 1
+            grep -i -B 6 'tokenini' "$RUNNER_TEMP/login-items" || true
+            pgrep -xl 'Tokenini|CoreServicesUIAgent' || true
+            pkill -TERM -x Tokenini || true
+            echo "::error::Login item was not enabled for $APP"
+            return 1
           }
-          check_login
+          login_ok=true
+          check_login || login_ok=false
           brew upgrade --cask tokenini
           brew list --cask --versions tokenini | grep -Fx "tokenini $VERSION"
           test "$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")" = "$VERSION"
           codesign --verify --deep --strict "$APP"
-          spctl --assess --type execute --verbose "$APP"
           xcrun stapler validate "$APP"
           check_login
+          test "$login_ok" = true
 
       - name: Verify zap removes app data and keeps CLI configuration
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' && steps.install.outcome == 'success' }}
         run: |
           set -euo pipefail
           support="$HOME/Library/Application Support/Tokenini"
