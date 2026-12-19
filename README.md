@@ -24,6 +24,7 @@ Run the Tokenini scheme. Choose **Scan Installed Tools** to check existing sign-
 - The indicator rotates through enabled providers in their configured order every five seconds. **Settings → General → Menu bar** also offers highest usage and a fixed provider. Choose **Icon + %** for a compact reading or **Icon + name + %** for the provider name as well. Both styles also work with highest usage and a pinned provider. A dash means no percentage was reported.
 - Every row shows the provider logo and login status. Click a row to inspect the data source, CLI path, measurement time, exact local reset timestamp and reported counts. Expand or collapse all rows from the footer.
 - Settings include provider ordering, automatic refresh every 5–15 minutes or manual refresh, warning thresholds, Launch at Login and an option to run setup again.
+- Use **Settings → About → Check for Updates** to check for a new version. Release builds with a verification key use Sparkle. A local build without that key checks the latest public GitHub release on request and offers a link to the releases page. It cannot install updates automatically.
 - The initial scan is read-only. Installation uses the selected Homebrew package only after a click. If Homebrew is absent, setup links to its official installer. The disabled Gemini CLI formula is excluded from installation. Existing Gemini installations can still be detected.
 
 ## Data sources and limits

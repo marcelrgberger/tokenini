@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import Sparkle
 
 struct SettingsView: View {
     @Bindable var model: Dashboard
@@ -68,7 +69,7 @@ struct SettingsView: View {
                         Label("GitHub Sponsors", systemImage: "heart")
                     }
                 }
-                if let updater = model.updater { Button("Check for Updates") { updater.checkForUpdates(nil) } }
+                UpdateButton(controller: model.updater)
                 Button("Support & Feature Requests") { support = true }
             }.tabItem { Label("About", systemImage: "info.circle") }
         }
@@ -77,6 +78,44 @@ struct SettingsView: View {
         .statusLineConsent($confirmHook, model: model)
         .sheet(isPresented: $support) {
             VStack { SupportView(); Button("Done") { support = false }.padding() }.frame(width: 660, height: 580)
+        }
+    }
+}
+
+private struct UpdateButton: View {
+    let controller: SPUStandardUpdaterController?
+    @State private var canCheck = true
+    @State private var result: ReleaseCheck?
+
+    var body: some View {
+        if let controller {
+            Button("Check for Updates") { controller.checkForUpdates(nil) }
+                .disabled(!canCheck)
+                .onReceive(controller.updater.publisher(for: \.canCheckForUpdates)) { canCheck = $0 }
+        } else {
+            Button {
+                canCheck = false
+                Task {
+                    let installed = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+                    result = await ReleaseCheck.latest(installed: installed)
+                    canCheck = true
+                }
+            } label: {
+                Text(canCheck ? "Check for Updates" : "Checking…")
+            }
+            .disabled(!canCheck)
+            .alert("Check for Updates", isPresented: Binding(get: { result != nil }, set: { if !$0 { result = nil } }),
+                   presenting: result) { _ in
+                Button("GitHub Releases") { NSWorkspace.shared.open(URL(string: "https://github.com/marcelrgberger/tokenini/releases")!) }
+                Button("Done", role: .cancel) {}
+            } message: { status in
+                switch status {
+                case .current: Text("Tokenini is up to date.")
+                case .notFound: Text("No public release found on GitHub.")
+                case .failed: Text("Could not check for updates. Please try again later.")
+                case .available(let version): Text("Tokenini \(version) is available on GitHub.")
+                }
+            }
         }
     }
 }
